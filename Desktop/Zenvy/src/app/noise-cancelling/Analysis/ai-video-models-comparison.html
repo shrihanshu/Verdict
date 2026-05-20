@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Verdict — AI Video Models, Tested Identically</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..900,0..100&family=JetBrains+Mono:wght@300;400;500;600&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['Fraunces', 'serif'],
+          sans: ['Geist', 'system-ui', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace'],
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+  :root {
+    --bg: #0a0a0b;
+    --bg-2: #0f0f12;
+    --surface: #14141a;
+    --surface-2: #1c1c24;
+    --border: rgba(255,255,255,0.08);
+    --border-2: rgba(255,255,255,0.14);
+    --text: #f4f4f5;
+    --text-dim: #a1a1aa;
+    --text-faded: #71717a;
+    --accent: #f5f0e3;
+    --accent-2: #e8dcb5;
+    --gold: #d4b878;
+    --green: #84cc16;
+    --amber: #fbbf24;
+    --red: #ef4444;
+    --blue: #60a5fa;
+  }
+
+  [data-theme="light"] {
+    --bg: #f7f5ee;
+    --bg-2: #efece2;
+    --surface: #ffffff;
+    --surface-2: #f5f2e8;
+    --border: rgba(20,20,20,0.10);
+    --border-2: rgba(20,20,20,0.18);
+    --text: #16161a;
+    --text-dim: #52525b;
+    --text-faded: #71717a;
+    --accent: #16161a;
+    --accent-2: #2a2a30;
+    --gold: #a8884f;
+  }
+
+  * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+
+  /* Active nav link */
+  .nav-link { position: relative; padding-bottom: 2px; }
+  .nav-link.active { color: var(--text); }
+  .nav-link.active::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -6px;
+    height: 2px;
+    background: var(--gold);
+    border-radius: 2px;
+  }
+  body {
+    font-family: 'Geist', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    overflow-x: hidden;
+    transition: background-color 0.5s ease, color 0.5s ease;
+  }
+
+  /* Grain texture */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+
+  .ff-display { font-family: 'Fraunces', serif; font-variation-settings: "opsz" 144, "SOFT" 50; letter-spacing: -0.025em; }
+  .ff-mono { font-family: 'JetBrains Mono', monospace; }
+  .ff-sans { font-family: 'Geist', sans-serif; }
+
+  /* Aurora gradient */
+  .aurora {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .aurora::before, .aurora::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.35;
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+  .aurora::before {
+    width: 540px; height: 540px;
+    background: radial-gradient(circle, #d4b878 0%, transparent 60%);
+    top: -10%; left: -10%;
+  }
+  .aurora::after {
+    width: 620px; height: 620px;
+    background: radial-gradient(circle, #6d4ade 0%, transparent 60%);
+    bottom: -20%; right: -15%;
+    animation-delay: -9s;
+  }
+  [data-theme="light"] .aurora::before { opacity: 0.18; }
+  [data-theme="light"] .aurora::after { opacity: 0.12; }
+
+  @keyframes drift {
+    0% { transform: translate(0,0) scale(1); }
+    100% { transform: translate(50px,-30px) scale(1.15); }
+  }
+
+  /* Reveal on scroll */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.9s cubic-bezier(.22,.61,.36,1), transform 0.9s cubic-bezier(.22,.61,.36,1);
+  }
+  .reveal.in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Hairline grid */
+  .grid-hairlines {
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 80px 80px;
+    background-position: -1px -1px;
+  }
+
+  /* Score number animation */
+  @keyframes pop {
+    0% { transform: scale(0.6); opacity: 0; }
+    60% { transform: scale(1.08); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+
+  /* Marquee */
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .marquee-track {
+    animation: marquee 40s linear infinite;
+    display: flex;
+    width: max-content;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--surface-2); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-2); }
+
+  /* Card hover */
+  .model-card {
+    transition: transform 0.5s cubic-bezier(.22,.61,.36,1), border-color 0.4s ease, background-color 0.4s ease;
+  }
+  .model-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--border-2);
+  }
+
+  /* Number ticker */
+  .digit {
+    display: inline-block;
+    animation: pop 0.7s cubic-bezier(.22,.61,.36,1) both;
+  }
+
+  /* Pulse dot */
+  .pulse-dot {
+    position: relative;
+  }
+  .pulse-dot::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.35;
+    animation: ping 2s cubic-bezier(0,0,0.2,1) infinite;
+  }
+  @keyframes ping {
+    75%, 100% { transform: scale(2); opacity: 0; }
+  }
+
+  /* Sticky nav blur */
+  .nav-glass {
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Bar growth */
+  .bar-fill {
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 1.4s cubic-bezier(.22,.61,.36,1);
+  }
+  .bar-fill.grow { transform: scaleX(var(--scale, 1)); }
+
+  /* Ring */
+  .ring-progress {
+    transition: stroke-dashoffset 1.6s cubic-bezier(.22,.61,.36,1);
+  }
+
+  /* Tab underline */
+  .tab-btn {
+    position: relative;
+  }
+  .tab-btn[data-active="true"]::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  /* Filter chip */
+  .chip {
+    transition: all 0.25s ease;
+  }
+  .chip[data-active="true"] {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+  }
+
+  /* Expand panel */
+  details > summary { list-style: none; cursor: pointer; }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] .chev { transform: rotate(45deg); }
+  .chev { transition: transform 0.4s ease; }
+
+  /* Selection */
+  ::selection { background: var(--gold); color: #0a0a0b; }
+
+  /* Verdict trophy glow */
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .shimmer-text {
+    background: linear-gradient(90deg, var(--gold) 0%, #fff7d1 50%, var(--gold) 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 4s linear infinite;
+  }
+
+  /* Radar */
+  .radar-line {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    animation: drawline 1.8s cubic-bezier(.22,.61,.36,1) forwards;
+  }
+  @keyframes drawline {
+    to { stroke-dashoffset: 0; }
+  }
+
+  /* Sparkle */
+  .sparkle {
+    position: absolute;
+    width: 4px; height: 4px;
+    background: var(--gold);
+    border-radius: 50%;
+    opacity: 0;
+    animation: twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0); }
+    50% { opacity: 1; transform: scale(1.5); }
+  }
+
+  /* Diagonal stripe */
+  .stripe-bg {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--border) 0px, var(--border) 1px,
+      transparent 1px, transparent 12px
+    );
+  }
+
+  /* Print */
+  @media print {
+    body::before { display: none; }
+    .no-print { display: none !important; }
+    body { background: white; color: black; }
+  }
+</style>
+</head>
+<body>
+
+<!-- =================== NAV =================== -->
+<header class="fixed top-0 left-0 right-0 z-50 nav-glass">
+  <div class="max-w-[1400px] mx-auto px-6 md:px-10 h-16 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-7 h-7 rounded-full bg-[var(--accent)] flex items-center justify-center">
+        <span class="ff-display text-[var(--bg)] text-sm font-bold">V</span>
+      </div>
+      <span class="ff-display text-lg tracking-tight">The Verdict<span class="text-[var(--gold)]">.</span></span>
+    </div>
+
+    <nav class="hidden md:flex items-center gap-8 text-sm text-[var(--text-dim)]">
+      <a href="#contenders" class="nav-link hover:text-[var(--text)] transition-colors">Contenders</a>
+      <a href="#rounds" class="nav-link hover:text-[var(--text)] transition-colors">Rounds</a>
+      <a href="#radar" class="nav-link hover:text-[var(--text)] transition-colors">Radar</a>
+      <a href="#value" class="nav-link hover:text-[var(--text)] transition-colors">Value</a>
+      <a href="#matrix" class="nav-link hover:text-[var(--text)] transition-colors">Matrix</a>
+      <a href="#verdict" class="nav-link hover:text-[var(--text)] transition-colors">Verdict</a>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <button id="theme-toggle" class="w-9 h-9 rounded-full border border-[var(--border)] flex items-center justify-center hover:border-[var(--border-2)] transition-colors no-print" aria-label="Toggle theme">
+        <svg id="sun-icon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg id="moon-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button id="export-btn" class="hidden md:flex h-9 px-4 rounded-full border border-[var(--border)] items-center gap-2 text-xs hover:border-[var(--border-2)] transition-colors no-print">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        Export
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- =================== HERO =================== -->
+<section class="relative pt-32 pb-24 md:pt-40 md:pb-32 overflow-hidden">
+  <div class="aurora"></div>
+  <div class="absolute inset-0 grid-hairlines opacity-[0.35] pointer-events-none"></div>
+
+  <div class="relative max-w-[1400px] mx-auto px-6 md:px-10">
+
+    <div class="flex items-center gap-3 mb-8 reveal">
+      <span class="pulse-dot inline-block w-2 h-2 rounded-full" style="color: var(--green); background: var(--green);"></span>
+      <span class="ff-mono text-xs uppercase tracking-[0.2em] text-[var(--text-dim)]">Issue 01 · Field test · Nov 2026</span>
+    </div>
+
+    <h1 class="ff-display text-[clamp(56px,10vw,168px)] leading-[0.9] tracking-tight reveal" style="font-variation-settings: 'opsz' 144, 'wght' 360, 'SOFT' 50;">
+      Five models.<br/>
+      <span class="italic" style="color: var(--gold); font-variation-settings: 'opsz' 144, 'wght' 320, 'SOFT' 80;">One brutal</span><br/>
+      benchmark.
+    </h1>
+
+    <div class="mt-10 grid md:grid-cols-12 gap-8 reveal">
+      <p class="md:col-span-6 text-[var(--text-dim)] text-lg leading-relaxed max-w-xl">
+        Identical prompts. Identical reference images. Four rounds — physics, audio, complex motion, and value — judged on the same rubric. No marketing, no cherry-picking. Just the raw verdict on which AI video generator actually earns its credits.
+      </p>
+      <div class="md:col-span-6 md:col-start-8 flex flex-col gap-4 ff-mono text-xs">
+        <div class="flex justify-between border-b border-[var(--border)] pb-3">
+          <span class="text-[var(--text-faded)]">METHOD</span>
+          <span>Same prompt, same reference, every model</span>
+        </div>
+        <div class="flex justify-between border-b border-[var(--border)] pb-3">
+          <span class="text-[var(--text-faded)]">PLATFORM</span>
+          <span>Higgsfield · unified access</span>
+        </div>
+        <div class="flex justify-between border-b border-[var(--border)] pb-3">
+          <span class="text-[var(--text-faded)]">ROUNDS</span>
+          <span>04</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-[var(--text-faded)]">CONTENDERS</span>
+          <span>05</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero stats strip -->
+    <div class="mt-20 grid grid-cols-2 md:grid-cols-4 gap-px bg-[var(--border)] border border-[var(--border)] reveal">
+      <div class="bg-[var(--bg)] p-6 md:p-8">
+        <div class="ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)]">Highest single score</div>
+        <div class="ff-display text-5xl md:text-6xl mt-3" data-count="10" data-suffix="/10">0/10</div>
+        <div class="text-xs text-[var(--text-dim)] mt-2">Seedance — Fighting round</div>
+      </div>
+      <div class="bg-[var(--bg)] p-6 md:p-8">
+        <div class="ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)]">Cheapest generation</div>
+        <div class="ff-display text-5xl md:text-6xl mt-3" data-count="23" data-suffix=" cr">0 cr</div>
+        <div class="text-xs text-[var(--text-dim)] mt-2">Grok Imagine · 15s · 720p</div>
+      </div>
+      <div class="bg-[var(--bg)] p-6 md:p-8">
+        <div class="ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)]">Max resolution</div>
+        <div class="ff-display text-5xl md:text-6xl mt-3" data-count="4" data-suffix="K">0K</div>
+        <div class="text-xs text-[var(--text-dim)] mt-2">Google Veo 3.1 only</div>
+      </div>
+      <div class="bg-[var(--bg)] p-6 md:p-8">
+        <div class="ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)]">Lowest audio score</div>
+        <div class="ff-display text-5xl md:text-6xl mt-3" data-count="2" data-suffix="/10">0/10</div>
+        <div class="text-xs text-[var(--text-dim)] mt-2">Wan 2.7 — unusable for dialogue</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== MARQUEE =================== -->
+<section class="border-y border-[var(--border)] py-6 overflow-hidden">
+  <div class="marquee-track gap-16 ff-display text-3xl md:text-5xl whitespace-nowrap">
+    <span>Seedance 2.0</span><span class="text-[var(--gold)]">★</span>
+    <span class="italic text-[var(--text-dim)]">Kling 3.0</span><span class="text-[var(--gold)]">★</span>
+    <span>Veo 3.1</span><span class="text-[var(--gold)]">★</span>
+    <span class="italic text-[var(--text-dim)]">Grok Imagine</span><span class="text-[var(--gold)]">★</span>
+    <span>Wan 2.7</span><span class="text-[var(--gold)]">★</span>
+    <span>Seedance 2.0</span><span class="text-[var(--gold)]">★</span>
+    <span class="italic text-[var(--text-dim)]">Kling 3.0</span><span class="text-[var(--gold)]">★</span>
+    <span>Veo 3.1</span><span class="text-[var(--gold)]">★</span>
+    <span class="italic text-[var(--text-dim)]">Grok Imagine</span><span class="text-[var(--gold)]">★</span>
+    <span>Wan 2.7</span><span class="text-[var(--gold)]">★</span>
+  </div>
+</section>
+
+<!-- =================== CONTENDERS =================== -->
+<section id="contenders" class="py-28 relative">
+  <div class="max-w-[1400px] mx-auto px-6 md:px-10">
+
+    <div class="flex items-end justify-between mb-16 reveal flex-wrap gap-6">
+      <div>
+        <div class="ff-mono text-xs uppercase tracking-[0.2em] text-[var(--text-faded)] mb-4">§ 01 — The Contenders</div>
+        <h2 class="ff-display text-5xl md:text-7xl tracking-tight max-w-3xl">
+          The five models<br/><span class="italic" style="color: var(--gold);">on the chopping block.</span>
+        </h2>
+      </div>
+      <div class="flex flex-wrap gap-2 no-print" id="filter-chips">
+        <button class="chip px-4 py-2 rounded-full border border-[var(--border)] text-xs ff-mono uppercase tracking-wider" data-filter="all" data-active="true">All</button>
+        <button class="chip px-4 py-2 rounded-full border border-[var(--border)] text-xs ff-mono uppercase tracking-wider" data-filter="winner">Winners</button>
+        <button class="chip px-4 py-2 rounded-full border border-[var(--border)] text-xs ff-mono uppercase tracking-wider" data-filter="budget">Budget</button>
+        <button class="chip px-4 py-2 rounded-full border border-[var(--border)] text-xs ff-mono uppercase tracking-wider" data-filter="avoid">Avoid</button>
+      </div>
+    </div>
+
+    <div id="model-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </div>
+</section>
+
+<!-- =================== ROUND BY ROUND =================== -->
+<section id="rounds" class="py-28 border-t border-[var(--border)] relative overflow-hidden">
+  <div class="absolute inset-0 stripe-bg opacity-30 pointer-events-none"></div>
+  <div class="max-w-[1400px] mx-auto px-6 md:px-10 relative">
+
+    <div class="reveal mb-16">
+      <div class="ff-mono text-xs uppercase tracking-[0.2em] text-[var(--text-faded)] mb-4">§ 02 — Round by Round</div>
+      <h2 class="ff-display text-5xl md:text-7xl tracking-tight max-w-4xl">
+        Four rounds.<br/>Same prompt. <span class="italic" style="color: var(--gold);">No mercy.</span>
+      </h2>
+    </div>
+
+    <!-- Tabs -->
+    <div class="border-b border-[var(--border)] mb-12 reveal">
+      <div class="flex flex-wrap gap-1 md:gap-8 ff-mono text-xs uppercase tracking-widest" id="round-tabs">
+        <button class="tab-btn px-1 py-4 text-[var(--text-dim)] hover:text-[var(--text)] transition-colors" data-round="0" data-active="true">01 · Physics</button>
+        <button class="tab-btn px-1 py-4 text-[var(--text-dim)] hover:text-[var(--text)] transition-colors" data-round="1">02 · Audio & Lip Sync</button>
+        <button class="tab-btn px-1 py-4 text-[var(--text-dim)] hover:text-[var(--text)] transition-colors" data-round="2">03 · Complex Motion</button>
+        <button class="tab-btn px-1 py-4 text-[var(--text-dim)] hover:text-[var(--text)] transition-colors" data-round="3">04 · Value</button>
+      </div>
+    </div>
+
+    <div id="round-content"></div>
+  </div>
+</section>
+
+<!-- =================== RADAR =================== -->
+<section id="radar" class="py-28 border-t border-[var(--border)] relative">
+  <div class="max-w-[1400px] mx-auto px-6 md:px-10">
+
+    <div class="reveal mb-16">
+      <div class="ff-mono text-xs uppercase tracking-[0.2em] text-[var(--text-faded)] mb-4">§ 03 — Performance Radar</div>
+      <h2 class="ff-display text-5xl md:text-7xl tracking-tight max-w-4xl">
+        Every model,<br/><span class="italic" style="color: var(--gold);">every axis,</span> at a glance.
+      </h2>
+      <p class="mt-6 text-[var(--text-dim)] max-w-2xl">Click any model to isolate. Overlap regions reveal where one model genuinely outclasses another versus where they merely tie.</p>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-8 reveal">
+      <div class="lg:col-span-7 bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-6 md:p-10 relative overflow-hidden">
+        <div class="absolute top-6 right-6 ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)]">/ live</div>
+        <div id="radar-chart" class="aspect-square max-w-[560px] mx-auto"></div>
+      </div>
+
+      <div class="lg:col-span-5 flex flex-col gap-3">
+        <div class="ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)] mb-2">Toggle models</div>
+        <div id="radar-legend" class="flex flex-col gap-2"></div>
+
+        <div class="mt-6 bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6">
+          <div class="ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)] mb-3">Reading the chart</div>
+          <p class="text-sm text-[var(--text-dim)] leading-relaxed">Each axis is scored 0–10. A perfect model would form a pentagon hugging the outer ring. Seedance comes closest, faltering only on max resolution. Veo's spike on audio is the most extreme single-axis lead in the dataset.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== VALUE / PRICING =================== -->
+<section id="value" class="py-28 border-t border-[var(--border)] relative">
+  <div class="max-w-[1400px] mx-auto px-6 md:px-10">
+
+    <div class="reveal mb-16">
+      <div class="ff-mono text-xs uppercase tracking-[0.2em] text-[var(--text-faded)] mb-4">§ 04 — Cost per Second</div>
+      <h2 class="ff-display text-5xl md:text-7xl tracking-tight max-w-4xl">
+        Cheapest on paper.<br/><span class="italic" style="color: var(--gold);">Not always</span> cheapest in practice.
+      </h2>
+      <p class="mt-6 text-[var(--text-dim)] max-w-2xl">Veo costs 82 credits per clip — but each clip is only 8 seconds. To match the 15-second output of every other model, you pay roughly <span class="text-[var(--text)] ff-mono">165 cr</span> for equivalent footage. The pricing table corrects for length.</p>
+    </div>
+
+    <div class="reveal bg-[var(--surface)] border border-[var(--border)] rounded-3xl overflow-hidden">
+      <div class="hidden md:grid grid-cols-12 gap-4 px-8 py-5 border-b border-[var(--border)] ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)]">
+        <div class="col-span-3">Model</div>
+        <div class="col-span-2">Max length</div>
+        <div class="col-span-2">Max res</div>
+        <div class="col-span-2">Credits / clip</div>
+        <div class="col-span-3">Cost-per-second visualizer</div>
+      </div>
+      <div id="pricing-rows"></div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== QUALITY × PRICE MATRIX =================== -->
+<section id="matrix" class="py-28 border-t border-[var(--border)] relative">
+  <div class="max-w-[1400px] mx-auto px-6 md:px-10">
+
+    <div class="reveal mb-16">
+      <div class="ff-mono text-xs uppercase tracking-[0.2em] text-[var(--text-faded)] mb-4">§ 05 — Quality × Price Matrix</div>
+      <h2 class="ff-display text-5xl md:text-7xl tracking-tight max-w-4xl">
+        Best quality<br/><span class="italic" style="color: var(--gold);">at the lowest credit cost.</span>
+      </h2>
+      <p class="mt-6 text-[var(--text-dim)] max-w-2xl">A side-by-side that answers one question: which model gives you the most quality per credit spent? Two tables — head-to-head specs, then a contrastive efficiency ranking.</p>
+    </div>
+
+    <!-- TABLE 1: Spec comparison -->
+    <div class="reveal mb-8">
+      <div class="ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)] mb-4">Table A · Head-to-head specs</div>
+      <div class="bg-[var(--surface)] border border-[var(--border)] rounded-3xl overflow-x-auto">
+        <table class="w-full min-w-[860px] text-sm">
+          <thead>
+            <tr class="border-b border-[var(--border)] ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)]">
+              <th class="text-left px-6 py-5 font-normal">Criterion</th>
+              <th class="text-left px-4 py-5 font-normal" style="color: #d4b878;">Seedance</th>
+              <th class="text-left px-4 py-5 font-normal" style="color: #84cc16;">Kling</th>
+              <th class="text-left px-4 py-5 font-normal" style="color: #60a5fa;">Veo</th>
+              <th class="text-left px-4 py-5 font-normal" style="color: #f97316;">Grok</th>
+              <th class="text-left px-4 py-5 font-normal" style="color: #ef4444;">Wan</th>
+            </tr>
+          </thead>
+          <tbody id="spec-table-body" class="ff-mono text-xs"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TABLE 2: Quality-per-credit contrastive ranking -->
+    <div class="reveal">
+      <div class="ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)] mb-4">Table B · Quality-per-credit (contrastive)</div>
+      <div class="bg-[var(--surface)] border border-[var(--border)] rounded-3xl overflow-x-auto">
+        <table class="w-full min-w-[860px]">
+          <thead>
+            <tr class="border-b border-[var(--border)] ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)]">
+              <th class="text-left px-6 py-5 font-normal">Rank</th>
+              <th class="text-left px-4 py-5 font-normal">Model</th>
+              <th class="text-left px-4 py-5 font-normal">Quality avg</th>
+              <th class="text-left px-4 py-5 font-normal">Real cost / 15s</th>
+              <th class="text-left px-4 py-5 font-normal">Quality per 10 credits</th>
+              <th class="text-left px-4 py-5 font-normal">vs. Kling</th>
+              <th class="text-left px-4 py-5 font-normal">Verdict</th>
+            </tr>
+          </thead>
+          <tbody id="efficiency-table-body"></tbody>
+        </table>
+      </div>
+
+      <!-- Insight callout -->
+      <div class="mt-8 grid md:grid-cols-3 gap-4">
+        <div class="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6">
+          <div class="ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)] mb-3">Sweet spot</div>
+          <div class="ff-display text-3xl" style="color: #84cc16;">Kling 3.0</div>
+          <p class="text-sm text-[var(--text-dim)] mt-3 leading-relaxed">9.0 quality avg at 30 cr per 15s clip. Gives you ~3.0 quality points per 10 credits — more than 6× Seedance's efficiency.</p>
+        </div>
+        <div class="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6">
+          <div class="ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)] mb-3">Premium tax</div>
+          <div class="ff-display text-3xl" style="color: #d4b878;">Seedance 2.0</div>
+          <p class="text-sm text-[var(--text-dim)] mt-3 leading-relaxed">9.7 quality avg but at 180 cr per clip. You pay 6× more for a 7% quality bump over Kling. Worth it only on hero shots.</p>
+        </div>
+        <div class="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6">
+          <div class="ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)] mb-3">Avoid</div>
+          <div class="ff-display text-3xl" style="color: #ef4444;">Wan 2.7</div>
+          <p class="text-sm text-[var(--text-dim)] mt-3 leading-relaxed">3.3 quality avg at 38 cr. Worse quality than Grok (which is cheaper) and miles behind Kling at almost the same price.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== VERDICT =================== -->
+<section id="verdict" class="py-32 border-t border-[var(--border)] relative overflow-hidden">
+  <div class="aurora opacity-60"></div>
+  <div class="max-w-[1400px] mx-auto px-6 md:px-10 relative">
+
+    <div class="reveal mb-16">
+      <div class="ff-mono text-xs uppercase tracking-[0.2em] text-[var(--text-faded)] mb-4">§ 06 — The Verdict</div>
+      <h2 class="ff-display text-6xl md:text-8xl tracking-tight">
+        And the<br/><span class="shimmer-text italic">winner</span> is.
+      </h2>
+    </div>
+
+    <!-- Winner card -->
+    <div class="reveal bg-gradient-to-br from-[var(--surface)] to-[var(--surface-2)] border border-[var(--border-2)] rounded-[32px] p-8 md:p-14 relative overflow-hidden">
+      <div class="absolute -top-20 -right-20 w-80 h-80 rounded-full" style="background: radial-gradient(circle, var(--gold) 0%, transparent 70%); opacity: 0.18;"></div>
+
+      <div class="absolute top-8 right-8">
+        <span class="sparkle" style="top: 0; left: 0; animation-delay: 0s;"></span>
+        <span class="sparkle" style="top: 30px; left: 30px; animation-delay: 1s;"></span>
+        <span class="sparkle" style="top: -10px; left: 50px; animation-delay: 2s;"></span>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-10 items-center relative">
+        <div class="lg:col-span-7">
+          <div class="flex items-center gap-3 mb-6">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--gold);"><path d="M8 21h8M12 17v4M17 4h3v3a5 5 0 0 1-5 5M7 4H4v3a5 5 0 0 0 5 5M17 4H7v5a5 5 0 0 0 10 0V4z"/></svg>
+            <span class="ff-mono text-xs uppercase tracking-[0.2em] text-[var(--gold)]">Overall Champion</span>
+          </div>
+          <h3 class="ff-display text-7xl md:text-9xl tracking-tighter leading-[0.85]">Seedance<br/><span class="italic" style="color: var(--gold);">2.0</span></h3>
+          <p class="mt-6 text-lg text-[var(--text-dim)] max-w-xl leading-relaxed">Won two of four rounds outright — physics and complex motion — and posted a near-perfect 9.5 on audio. The only category where it falters is value, where its 180-credit price tag asks you to pay for the quality you're getting.</p>
+
+          <div class="flex flex-wrap gap-3 mt-8">
+            <span class="px-4 py-2 rounded-full bg-[var(--bg)] border border-[var(--border)] text-xs ff-mono">Best overall</span>
+            <span class="px-4 py-2 rounded-full bg-[var(--bg)] border border-[var(--border)] text-xs ff-mono">Cinematic quality</span>
+            <span class="px-4 py-2 rounded-full bg-[var(--bg)] border border-[var(--border)] text-xs ff-mono">Premium tier</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="relative aspect-square max-w-[360px] mx-auto">
+            <svg viewBox="0 0 200 200" class="w-full h-full -rotate-90">
+              <circle cx="100" cy="100" r="86" stroke="var(--border)" stroke-width="2" fill="none"/>
+              <circle cx="100" cy="100" r="86" stroke="var(--gold)" stroke-width="3" fill="none"
+                stroke-dasharray="540"
+                class="ring-progress"
+                style="stroke-dashoffset: 540;"
+                id="champion-ring"/>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <div class="ff-display text-7xl" style="color: var(--gold);">9.0</div>
+              <div class="ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)] mt-2">Aggregate score</div>
+              <div class="ff-mono text-xs text-[var(--text-dim)] mt-4">2 wins · 0 losses</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Best for -->
+    <div class="mt-12 grid md:grid-cols-2 lg:grid-cols-5 gap-4 reveal">
+      <div class="md:col-span-2 bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6">
+        <div class="ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)] mb-2">Best Value</div>
+        <h4 class="ff-display text-3xl">Kling 3.0</h4>
+        <p class="text-sm text-[var(--text-dim)] mt-3 leading-relaxed">15 seconds at 1080p for 30 credits is unmatched. Strong scores across every round without the premium price.</p>
+      </div>
+      <div class="md:col-span-2 bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6">
+        <div class="ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)] mb-2">Best Audio</div>
+        <h4 class="ff-display text-3xl">Veo 3.1</h4>
+        <p class="text-sm text-[var(--text-dim)] mt-3 leading-relaxed">The only model to hit 10/10 on lip sync. Required for any dialogue-driven content. 4K output is the cherry on top.</p>
+      </div>
+      <div class="lg:col-span-1 bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6">
+        <div class="ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)] mb-2">Entry Point</div>
+        <h4 class="ff-display text-3xl">Grok</h4>
+        <p class="text-sm text-[var(--text-dim)] mt-3 leading-relaxed">Cheapest credit cost. Avoid for dialogue.</p>
+      </div>
+    </div>
+
+    <!-- Avoid -->
+    <div class="mt-4 reveal bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 flex flex-wrap items-center justify-between gap-6">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background: rgba(239,68,68,0.12);">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+        </div>
+        <div>
+          <div class="ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)]">Hard to recommend</div>
+          <h4 class="ff-display text-2xl">Wan 2.7 — doesn't stand out on price or performance.</h4>
+        </div>
+      </div>
+      <span class="ff-mono text-xs text-[var(--text-faded)]">Aggregate: 3.3/10</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- =================== METHODOLOGY / EXPAND =================== -->
+<section class="py-28 border-t border-[var(--border)]">
+  <div class="max-w-[1100px] mx-auto px-6 md:px-10">
+
+    <div class="reveal mb-12">
+      <div class="ff-mono text-xs uppercase tracking-[0.2em] text-[var(--text-faded)] mb-4">§ 07 — Methodology</div>
+      <h2 class="ff-display text-4xl md:text-6xl tracking-tight">How we kept it <span class="italic" style="color: var(--gold);">fair.</span></h2>
+    </div>
+
+    <div class="space-y-3 reveal">
+      <details class="bg-[var(--surface)] border border-[var(--border)] rounded-2xl overflow-hidden group">
+        <summary class="flex items-center justify-between p-6 hover:bg-[var(--surface-2)] transition-colors">
+          <span class="ff-display text-xl">Identical prompts, identical references.</span>
+          <span class="chev ff-mono text-2xl text-[var(--text-faded)]">+</span>
+        </summary>
+        <div class="px-6 pb-6 text-[var(--text-dim)] leading-relaxed">
+          Every model received the exact same text prompt and the exact same reference image for each of the four rounds. No model was given an "easier" version of a test to make it look better. All generations ran on Higgsfield to ensure the same delivery infrastructure.
+        </div>
+      </details>
+
+      <details class="bg-[var(--surface)] border border-[var(--border)] rounded-2xl overflow-hidden">
+        <summary class="flex items-center justify-between p-6 hover:bg-[var(--surface-2)] transition-colors">
+          <span class="ff-display text-xl">Physics judged on four specific criteria.</span>
+          <span class="chev ff-mono text-2xl text-[var(--text-faded)]">+</span>
+        </summary>
+        <div class="px-6 pb-6 text-[var(--text-dim)] leading-relaxed">
+          The physics round graded each clip on (1) naturalness of body movement, (2) whether the character removed the shirt convincingly, (3) the jump into the water, and (4) the resulting splash. Physics matters because it cannot be fixed in post — lighting and color can, motion cannot.
+        </div>
+      </details>
+
+      <details class="bg-[var(--surface)] border border-[var(--border)] rounded-2xl overflow-hidden">
+        <summary class="flex items-center justify-between p-6 hover:bg-[var(--surface-2)] transition-colors">
+          <span class="ff-display text-xl">Audio scored on three dimensions.</span>
+          <span class="chev ff-mono text-2xl text-[var(--text-faded)]">+</span>
+        </summary>
+        <div class="px-6 pb-6 text-[var(--text-dim)] leading-relaxed">
+          Lip sync precision, voice clarity, and ambient sound quality. A poor audio score doesn't just lower a model's ranking — it disqualifies it from any dialogue-driven content. This is why Grok and Wan are effectively unusable for short films.
+        </div>
+      </details>
+
+      <details class="bg-[var(--surface)] border border-[var(--border)] rounded-2xl overflow-hidden">
+        <summary class="flex items-center justify-between p-6 hover:bg-[var(--surface-2)] transition-colors">
+          <span class="ff-display text-xl">Complex motion is the hardest test.</span>
+          <span class="chev ff-mono text-2xl text-[var(--text-faded)]">+</span>
+        </summary>
+        <div class="px-6 pb-6 text-[var(--text-dim)] leading-relaxed">
+          Two characters fighting forces the model to track multiple bodies, animate impact physics, and time exchanges precisely. Punch-weight, timing accuracy, sequence stability, and character consistency were all graded.
+        </div>
+      </details>
+
+      <details class="bg-[var(--surface)] border border-[var(--border)] rounded-2xl overflow-hidden">
+        <summary class="flex items-center justify-between p-6 hover:bg-[var(--surface-2)] transition-colors">
+          <span class="ff-display text-xl">Value normalized for clip length.</span>
+          <span class="chev ff-mono text-2xl text-[var(--text-faded)]">+</span>
+        </summary>
+        <div class="px-6 pb-6 text-[var(--text-dim)] leading-relaxed">
+          Headline credit prices lie. Veo's 8-second cap means you pay twice to match 15-second clips from competitors. The value table corrects for this — comparing cost per second rather than cost per clip.
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- =================== FOOTER =================== -->
+<footer class="border-t border-[var(--border)] py-16">
+  <div class="max-w-[1400px] mx-auto px-6 md:px-10">
+    <div class="flex flex-wrap justify-between items-end gap-8">
+      <div>
+        <div class="ff-display text-4xl tracking-tight">The Verdict<span class="text-[var(--gold)]">.</span></div>
+        <p class="ff-mono text-xs text-[var(--text-faded)] mt-2 uppercase tracking-widest">Independent benchmark · Nov 2026</p>
+      </div>
+      <div class="flex flex-col items-end gap-2 text-xs text-[var(--text-dim)] ff-mono">
+        <span>Compiled from field test transcript</span>
+        <span class="text-[var(--text-faded)]">Scores reflect tester rubric, not vendor claims.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   DATA MODEL — extracted from the transcript
+   ============================================================ */
+const MODELS = [
+  {
+    id: 'seedance',
+    name: 'Seedance 2.0',
+    tagline: 'The cinematic heavyweight.',
+    scores: { physics: 9.5, audio: 9.5, motion: 10, value: 5 },
+    color: '#d4b878',
+    pricing: { length: 15, res: '1080p', credits: 180 },
+    pros: ['Near-perfect water physics & splash', 'Cleanest fight choreography in test', 'Most reliable on hard shots'],
+    cons: ['Most expensive per generation (180 cr)', 'Premium tier — heavy on credits'],
+    bestFor: 'Highest overall quality, complex shots',
+    tags: ['winner'],
+    wins: 2,
+    accent: 'gold'
+  },
+  {
+    id: 'kling',
+    name: 'Kling 3.0',
+    tagline: 'The smartest spend.',
+    scores: { physics: 9, audio: 9.5, motion: 8, value: 9.5 },
+    color: '#84cc16',
+    pricing: { length: 15, res: '1080p', credits: 30 },
+    pros: ['Slow-motion before splash adds drama', 'Full 1080p clips at one-sixth the price', 'Strong everywhere, weak nowhere'],
+    cons: ['Minor timing slips in fight scenes', 'Shirt removal looked slightly off'],
+    bestFor: 'Best balance of quality & price',
+    tags: ['winner','budget'],
+    wins: 1,
+    accent: 'green'
+  },
+  {
+    id: 'veo',
+    name: 'Veo 3.1',
+    tagline: 'The audio specialist.',
+    scores: { physics: 8.5, audio: 10, motion: 6, value: 6 },
+    color: '#60a5fa',
+    pricing: { length: 8, res: '4K', credits: 82, equivalent: 165 },
+    pros: ['Perfect 10/10 lip sync', 'Cinematic 4K output, ambient sound layered', 'Voice clarity is class-leading'],
+    cons: ['8-second cap — doubles real cost', 'Fights lack physical impact', 'Floats slightly before splash'],
+    bestFor: 'Dialogue, voice-heavy content',
+    tags: ['winner'],
+    wins: 1,
+    accent: 'blue'
+  },
+  {
+    id: 'grok',
+    name: 'Grok Imagine',
+    tagline: 'The cheap experiment.',
+    scores: { physics: 8, audio: 3, motion: 6, value: 10 },
+    color: '#f97316',
+    pricing: { length: 15, res: '720p', credits: 23 },
+    pros: ['Cheapest credit cost in the lineup', 'Decent camera movement & energy', 'Solid water splash physics'],
+    cons: ['Robotic, stuttering voice', 'Clothing physics morph & disappear', 'Avoid for any spoken content'],
+    bestFor: 'Testing & low-stakes experiments',
+    tags: ['budget'],
+    wins: 0,
+    accent: 'orange'
+  },
+  {
+    id: 'wan',
+    name: 'Wan 2.7',
+    tagline: 'Hard to recommend.',
+    scores: { physics: 5, audio: 2, motion: 3, value: 6 },
+    color: '#ef4444',
+    pricing: { length: 15, res: '1080p', credits: 38 },
+    pros: ['Mid-range credit cost', 'Decent resolution on paper'],
+    cons: ['Failed shirt removal & splash', 'Audio almost entirely absent', 'Complex motion breaks down quickly'],
+    bestFor: 'Nothing in particular',
+    tags: ['avoid'],
+    wins: 0,
+    accent: 'red'
+  }
+];
+
+const ROUNDS = [
+  {
+    title: 'Physics',
+    subtitle: 'What no post-production can fix.',
+    blurb: 'A man sprinting toward water, removing his shirt mid-stride, diving in. Four moments graded: motion naturalness, shirt removal, jump entry, and splash. Physics matters because if it breaks, your only option is to regenerate.',
+    icon: 'physics',
+    scores: [
+      { id: 'seedance', score: 9.5, note: 'Sprint direction off, but water entry and splash are near-perfect.' },
+      { id: 'kling', score: 9, note: 'Beautiful slow-motion. Shirt removal looked like a shrug.' },
+      { id: 'veo', score: 8.5, note: 'Shirt failed to come off; brief floating moment before water.' },
+      { id: 'grok', score: 8, note: 'Splash holds up. Shirt morphs and vanishes mid-frame.' },
+      { id: 'wan', score: 5, note: 'Shirt disappears, splash looks like a cut. Two failures.' }
+    ]
+  },
+  {
+    title: 'Audio & Lip Sync',
+    subtitle: 'The category most viewers underrate.',
+    blurb: 'A character speaks: "It\'s nice out here…" Graded on lip sync accuracy, voice clarity, and ambient sound. Failure here disqualifies a model from any dialogue-driven content.',
+    icon: 'audio',
+    scores: [
+      { id: 'seedance', score: 9.5, note: 'Lips sync per syllable. Seaside ambience adds realism.' },
+      { id: 'kling', score: 9.5, note: 'Voice clean and natural from start to finish.' },
+      { id: 'veo', score: 10, note: 'Perfect. Clear American voice, layered fire-crackle ambience.' },
+      { id: 'grok', score: 3, note: 'Robotic, cuts out, misspells words. Avoid for dialogue.' },
+      { id: 'wan', score: 2, note: 'Voice nearly absent. Fragments and stuttering only.' }
+    ]
+  },
+  {
+    title: 'Complex Motion',
+    subtitle: 'Two fighters. Every model breaks differently.',
+    blurb: 'Two characters trading punches forces the model to track multiple bodies, time exchanges, and animate impact. The hardest test in the lineup. Grading: punch weight, timing accuracy, sequence stability, character consistency.',
+    icon: 'motion',
+    scores: [
+      { id: 'seedance', score: 10, note: 'Every punch lands. Looks like two real people fighting.' },
+      { id: 'kling', score: 8, note: 'Stable and usable. Some punches land slightly early or late.' },
+      { id: 'veo', score: 6, note: 'Choreographed feel. Punches don\'t carry physical impact.' },
+      { id: 'grok', score: 6, note: 'Energetic and furious, but impacts feel weightless.' },
+      { id: 'wan', score: 3, note: 'Quality degrades throughout. Struggles with motion complexity.' }
+    ]
+  },
+  {
+    title: 'Value',
+    subtitle: 'Headline price vs. real price.',
+    blurb: 'What matters is not credits per generation but usable footage per credit. Veo\'s 8-second cap doubles its real cost. Once normalized, Kling sits unchallenged at the top of the value table.',
+    icon: 'value',
+    scores: [
+      { id: 'seedance', score: 5, note: '180 cr for 15s at 1080p. Premium tier — quality justifies it for some.' },
+      { id: 'kling', score: 9.5, note: '30 cr for 15s at 1080p. Best value in the lineup.' },
+      { id: 'veo', score: 6, note: '82 cr for 8s at 4K. Real cost ~165 cr for 15s equivalent.' },
+      { id: 'grok', score: 10, note: '23 cr for 15s at 720p. Cheapest by raw credit cost.' },
+      { id: 'wan', score: 6, note: '38 cr for 15s at 1080p. Middle of pack — not enough to stand out.' }
+    ]
+  }
+];
+
+const MODEL_BY_ID = Object.fromEntries(MODELS.map(m => [m.id, m]));
+
+/* ============================================================
+   THEME TOGGLE
+   ============================================================ */
+const themeBtn = document.getElementById('theme-toggle');
+const sunIcon = document.getElementById('sun-icon');
+const moonIcon = document.getElementById('moon-icon');
+
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  if (t === 'light') { sunIcon.classList.remove('hidden'); moonIcon.classList.add('hidden'); }
+  else { sunIcon.classList.add('hidden'); moonIcon.classList.remove('hidden'); }
+}
+themeBtn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  setTheme(cur === 'dark' ? 'light' : 'dark');
+});
+setTheme('dark');
+
+/* ============================================================
+   REVEAL ON SCROLL
+   ============================================================ */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -50px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ============================================================
+   STAT COUNTERS
+   ============================================================ */
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    const target = parseFloat(el.dataset.count);
+    const suffix = el.dataset.suffix || '';
+    const duration = 1500;
+    const start = performance.now();
+    const tick = (now) => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const val = target * eased;
+      el.textContent = (Number.isInteger(target) ? Math.round(val) : val.toFixed(1)) + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    counterObserver.unobserve(el);
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('[data-count]').forEach(el => counterObserver.observe(el));
+
+/* ============================================================
+   MODEL CARDS
+   ============================================================ */
+const grid = document.getElementById('model-grid');
+
+function aggregateScore(m) {
+  return ((m.scores.physics + m.scores.audio + m.scores.motion + m.scores.value) / 4).toFixed(1);
+}
+
+function renderModelCards(filter = 'all') {
+  grid.innerHTML = '';
+  MODELS
+    .filter(m => filter === 'all' || m.tags.includes(filter))
+    .forEach((m, i) => {
+      const agg = aggregateScore(m);
+      const ringCirc = 264;
+      const offset = ringCirc - (ringCirc * agg / 10);
+
+      const card = document.createElement('article');
+      card.className = 'model-card group relative bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-7 overflow-hidden';
+      card.style.animation = `pop 0.6s cubic-bezier(.22,.61,.36,1) ${i * 0.08}s both`;
+
+      card.innerHTML = `
+        <div class="absolute top-0 left-0 right-0 h-px" style="background: linear-gradient(90deg, transparent, ${m.color}, transparent);"></div>
+        <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full" style="background: radial-gradient(circle, ${m.color}33 0%, transparent 70%);"></div>
+
+        <div class="flex items-start justify-between mb-6 relative">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-2 h-2 rounded-full" style="background: ${m.color};"></span>
+              <span class="ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)]">${m.tagline}</span>
+            </div>
+            <h3 class="ff-display text-3xl tracking-tight">${m.name}</h3>
+          </div>
+
+          <div class="relative w-20 h-20 flex-shrink-0">
+            <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+              <circle cx="50" cy="50" r="42" stroke="var(--border)" stroke-width="6" fill="none"/>
+              <circle cx="50" cy="50" r="42" stroke="${m.color}" stroke-width="6" fill="none"
+                stroke-linecap="round"
+                stroke-dasharray="${ringCirc}"
+                stroke-dashoffset="${ringCirc}"
+                class="model-ring"
+                data-offset="${offset}"/>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span class="ff-display text-xl leading-none" style="color: ${m.color};">${agg}</span>
+              <span class="ff-mono text-[8px] text-[var(--text-faded)] uppercase">avg</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 mb-6">
+          ${['physics','audio','motion','value'].map(k => `
+            <div>
+              <div class="ff-mono text-[9px] uppercase tracking-wider text-[var(--text-faded)] mb-1">${k.slice(0,3)}</div>
+              <div class="ff-display text-xl" style="color: ${m.scores[k] >= 8 ? m.color : 'var(--text)'};">${m.scores[k]}</div>
+              <div class="h-1 rounded-full bg-[var(--bg)] mt-1 overflow-hidden">
+                <div class="bar-fill h-full rounded-full" style="background: ${m.color}; --scale: ${m.scores[k]/10};"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="space-y-3 mb-5">
+          ${m.pros.slice(0,2).map(p => `
+            <div class="flex items-start gap-2 text-sm">
+              <span class="text-[var(--green)] mt-1">+</span>
+              <span class="text-[var(--text-dim)]">${p}</span>
+            </div>
+          `).join('')}
+          ${m.cons.slice(0,1).map(c => `
+            <div class="flex items-start gap-2 text-sm">
+              <span class="text-[var(--red)] mt-1">−</span>
+              <span class="text-[var(--text-dim)]">${c}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="pt-5 border-t border-[var(--border)] flex items-center justify-between">
+          <div>
+            <div class="ff-mono text-[9px] uppercase tracking-wider text-[var(--text-faded)]">Best for</div>
+            <div class="text-xs mt-1">${m.bestFor}</div>
+          </div>
+          <div class="text-right">
+            <div class="ff-mono text-[9px] uppercase tracking-wider text-[var(--text-faded)]">Credits</div>
+            <div class="ff-display text-2xl">${m.pricing.credits}</div>
+          </div>
+        </div>
+      `;
+
+      grid.appendChild(card);
+    });
+
+  // Animate rings and bars
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      document.querySelectorAll('.model-ring').forEach(r => {
+        r.style.transition = 'stroke-dashoffset 1.6s cubic-bezier(.22,.61,.36,1)';
+        r.style.strokeDashoffset = r.dataset.offset;
+      });
+      document.querySelectorAll('.bar-fill').forEach(b => b.classList.add('grow'));
+    }, 100);
+  });
+}
+
+renderModelCards();
+
+// Filter chips
+document.querySelectorAll('#filter-chips .chip').forEach(c => {
+  c.addEventListener('click', () => {
+    document.querySelectorAll('#filter-chips .chip').forEach(x => x.dataset.active = 'false');
+    c.dataset.active = 'true';
+    renderModelCards(c.dataset.filter);
+  });
+});
+
+/* ============================================================
+   ROUND TABS
+   ============================================================ */
+const roundContent = document.getElementById('round-content');
+
+function renderRound(idx) {
+  const r = ROUNDS[idx];
+  const sorted = [...r.scores].sort((a,b) => b.score - a.score);
+  const winner = sorted[0];
+
+  roundContent.innerHTML = `
+    <div class="grid lg:grid-cols-12 gap-10">
+      <!-- Left: copy -->
+      <div class="lg:col-span-5">
+        <div class="ff-mono text-xs uppercase tracking-widest text-[var(--text-faded)] mb-3">Round ${String(idx + 1).padStart(2,'0')}</div>
+        <h3 class="ff-display text-5xl md:text-6xl tracking-tight mb-4">${r.title}</h3>
+        <p class="italic text-xl text-[var(--gold)] mb-6">${r.subtitle}</p>
+        <p class="text-[var(--text-dim)] leading-relaxed">${r.blurb}</p>
+
+        <div class="mt-10 bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6">
+          <div class="ff-mono text-[10px] uppercase tracking-widest text-[var(--text-faded)] mb-3">Round winner</div>
+          <div class="flex items-end justify-between">
+            <div>
+              <div class="ff-display text-4xl" style="color: ${MODEL_BY_ID[winner.id].color};">${MODEL_BY_ID[winner.id].name}</div>
+              <div class="text-sm text-[var(--text-dim)] mt-2 max-w-xs">${winner.note}</div>
+            </div>
+            <div class="ff-display text-6xl" style="color: ${MODEL_BY_ID[winner.id].color};">${winner.score}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: scorecards -->
+      <div class="lg:col-span-7 space-y-3">
+        ${sorted.map((s, i) => {
+          const model = MODEL_BY_ID[s.id];
+          const isWinner = i === 0;
+          return `
+            <div class="bg-[var(--surface)] border ${isWinner ? 'border-[var(--gold)]' : 'border-[var(--border)]'} rounded-2xl p-5 md:p-6 flex items-center gap-5 group hover:bg-[var(--surface-2)] transition-colors"
+                 style="animation: pop 0.5s cubic-bezier(.22,.61,.36,1) ${i * 0.1}s both;">
+              <div class="ff-mono text-xs text-[var(--text-faded)] w-6">${String(i+1).padStart(2,'0')}</div>
+              <div class="flex-shrink-0 w-3 h-3 rounded-full" style="background: ${model.color}; box-shadow: 0 0 16px ${model.color}66;"></div>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-3 flex-wrap">
+                  <div class="ff-display text-2xl">${model.name}</div>
+                  ${isWinner ? '<span class="ff-mono text-[9px] uppercase tracking-widest px-2 py-1 rounded-full" style="background: var(--gold); color: var(--bg);">Winner</span>' : ''}
+                </div>
+                <div class="text-sm text-[var(--text-dim)] mt-1 leading-snug">${s.note}</div>
+              </div>
+
+              <div class="flex items-center gap-4 flex-shrink-0">
+                <div class="hidden md:block w-32 h-2 rounded-full bg-[var(--bg)] overflow-hidden">
+                  <div class="bar-fill h-full rounded-full" style="background: ${model.color}; --scale: ${s.score/10};"></div>
+                </div>
+                <div class="ff-display text-3xl md:text-4xl tabular-nums w-16 text-right" style="color: ${isWinner ? 'var(--gold)' : model.color};">${s.score}</div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+
+  setTimeout(() => {
+    roundContent.querySelectorAll('.bar-fill').forEach(b => b.classList.add('grow'));
+  }, 200);
+}
+
+document.querySelectorAll('#round-tabs .tab-btn').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('#round-tabs .tab-btn').forEach(x => {
+      x.dataset.active = 'false';
+      x.classList.add('text-[var(--text-dim)]');
+      x.classList.remove('text-[var(--text)]');
+    });
+    t.dataset.active = 'true';
+    t.classList.remove('text-[var(--text-dim)]');
+    t.classList.add('text-[var(--text)]');
+    renderRound(parseInt(t.dataset.round));
+  });
+});
+
+renderRound(0);
+// initial active styling
+document.querySelector('#round-tabs .tab-btn[data-active="true"]').classList.add('text-[var(--text)]');
+document.querySelector('#round-tabs .tab-btn[data-active="true"]').classList.remove('text-[var(--text-dim)]');
+
+/* ============================================================
+   RADAR CHART
+   ============================================================ */
+const radarHost = document.getElementById('radar-chart');
+const radarLegend = document.getElementById('radar-legend');
+const AXES = [
+  { key: 'physics', label: 'Physics' },
+  { key: 'audio', label: 'Audio' },
+  { key: 'motion', label: 'Motion' },
+  { key: 'value', label: 'Value' },
+  { key: 'resolution', label: 'Resolution' }
+];
+
+// derive 'resolution' axis from pricing
+function resolutionScore(m) {
+  if (m.pricing.res === '4K') return 10;
+  if (m.pricing.res === '1080p') return 8;
+  if (m.pricing.res === '720p') return 5;
+  return 5;
+}
+
+const activeRadar = new Set(MODELS.map(m => m.id));
+
+function renderRadar() {
+  const size = 560;
+  const cx = size / 2;
+  const cy = size / 2;
+  const r = size * 0.36;
+  const n = AXES.length;
+
+  function point(i, val) {
+    const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
+    const radius = (val / 10) * r;
+    return [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius];
+  }
+
+  const gridRings = [2,4,6,8,10].map(v => {
+    const pts = AXES.map((_, i) => point(i, v).join(',')).join(' ');
+    return `<polygon points="${pts}" fill="none" stroke="var(--border)" stroke-width="1"/>`;
+  }).join('');
+
+  const axisLines = AXES.map((_, i) => {
+    const [x,y] = point(i, 10);
+    return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
+  }).join('');
+
+  const labels = AXES.map((a, i) => {
+    const [x,y] = point(i, 11.6);
+    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" class="ff-mono" font-size="11" fill="var(--text-dim)" style="text-transform: uppercase; letter-spacing: 0.2em;">${a.label}</text>`;
+  }).join('');
+
+  const polygons = MODELS.filter(m => activeRadar.has(m.id)).map(m => {
+    const vals = AXES.map(a => a.key === 'resolution' ? resolutionScore(m) : m.scores[a.key]);
+    const pts = vals.map((v, i) => point(i, v).join(',')).join(' ');
+    return `
+      <polygon points="${pts}" fill="${m.color}" fill-opacity="0.12" stroke="${m.color}" stroke-width="2" class="radar-line" style="animation-delay: ${MODELS.indexOf(m) * 0.15}s;"/>
+      ${vals.map((v, i) => {
+        const [x, y] = point(i, v);
+        return `<circle cx="${x}" cy="${y}" r="3.5" fill="${m.color}" stroke="var(--bg)" stroke-width="1.5"/>`;
+      }).join('')}
+    `;
+  }).join('');
+
+  radarHost.innerHTML = `<svg viewBox="0 0 ${size} ${size}" class="w-full h-full">
+    ${gridRings}
+    ${axisLines}
+    ${polygons}
+    ${labels}
+  </svg>`;
+}
+
+function renderRadarLegend() {
+  radarLegend.innerHTML = MODELS.map(m => {
+    const active = activeRadar.has(m.id);
+    return `
+      <button class="flex items-center gap-3 p-4 rounded-xl border ${active ? 'border-[var(--border-2)] bg-[var(--surface)]' : 'border-[var(--border)] opacity-40'} hover:opacity-100 transition-all text-left" data-model="${m.id}">
+        <span class="w-3 h-3 rounded-full" style="background: ${m.color}; box-shadow: ${active ? '0 0 14px ' + m.color + '88' : 'none'};"></span>
+        <div class="flex-1">
+          <div class="ff-display text-lg">${m.name}</div>
+          <div class="ff-mono text-[10px] text-[var(--text-faded)] uppercase tracking-wider">${m.wins} wins · avg ${aggregateScore(m)}</div>
+        </div>
+        <span class="ff-mono text-xs text-[var(--text-faded)]">${active ? 'ON' : 'OFF'}</span>
+      </button>
+    `;
+  }).join('');
+
+  radarLegend.querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => {
+      const id = b.dataset.model;
+      if (activeRadar.has(id)) activeRadar.delete(id);
+      else activeRadar.add(id);
+      renderRadar();
+      renderRadarLegend();
+    });
+  });
+}
+
+renderRadar();
+renderRadarLegend();
+
+/* ============================================================
+   PRICING ROWS
+   ============================================================ */
+const pricingRows = document.getElementById('pricing-rows');
+const maxCostPerSec = Math.max(...MODELS.map(m => (m.pricing.equivalent || m.pricing.credits) / m.pricing.length));
+
+pricingRows.innerHTML = MODELS
+  .slice()
+  .sort((a,b) => ((a.pricing.equivalent || a.pricing.credits) / a.pricing.length) - ((b.pricing.equivalent || b.pricing.credits) / b.pricing.length))
+  .map((m, i) => {
+    const effective = m.pricing.equivalent || m.pricing.credits;
+    const cps = effective / m.pricing.length;
+    const widthPct = (cps / maxCostPerSec) * 100;
+    const isBest = i === 0;
+
+    return `
+      <div class="grid grid-cols-2 md:grid-cols-12 gap-4 px-6 md:px-8 py-6 border-b border-[var(--border)] last:border-b-0 items-center hover:bg-[var(--surface-2)] transition-colors group">
+        <div class="col-span-2 md:col-span-3 flex items-center gap-3">
+          <span class="w-2 h-8 rounded-full" style="background: ${m.color};"></span>
+          <div>
+            <div class="ff-display text-xl">${m.name}</div>
+            ${isBest ? '<span class="ff-mono text-[9px] uppercase tracking-widest" style="color: var(--gold);">Best value</span>' : ''}
+          </div>
+        </div>
+        <div class="md:col-span-2 ff-mono text-sm">${m.pricing.length}<span class="text-[var(--text-faded)]">s</span></div>
+        <div class="md:col-span-2 ff-mono text-sm">${m.pricing.res}</div>
+        <div class="md:col-span-2 ff-mono text-sm">
+          ${m.pricing.credits} cr
+          ${m.pricing.equivalent ? `<span class="text-[var(--text-faded)] text-xs block">~${m.pricing.equivalent} cr / 15s</span>` : ''}
+        </div>
+        <div class="col-span-2 md:col-span-3">
+          <div class="flex items-center gap-3">
+            <div class="flex-1 h-2 rounded-full bg-[var(--bg)] overflow-hidden">
+              <div class="bar-fill h-full rounded-full" style="background: ${m.color}; --scale: ${widthPct/100};"></div>
+            </div>
+            <span class="ff-mono text-xs text-[var(--text-dim)] w-16 text-right">${cps.toFixed(1)} <span class="text-[var(--text-faded)]">cr/s</span></span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+// Trigger pricing bars
+setTimeout(() => {
+  pricingRows.querySelectorAll('.bar-fill').forEach(b => b.classList.add('grow'));
+}, 800);
+
+/* ============================================================
+   SPEC TABLE (Table A)
+   ============================================================ */
+const specTableBody = document.getElementById('spec-table-body');
+const specRows = [
+  { label: 'Max clip length', values: m => `${m.pricing.length}s` },
+  { label: 'Max resolution', values: m => m.pricing.res },
+  { label: 'Credits / clip', values: m => `${m.pricing.credits} cr` },
+  { label: 'Real cost / 15s', values: m => `${m.pricing.equivalent || m.pricing.credits} cr` },
+  { label: 'Physics score', values: m => m.scores.physics + ' / 10', isScore: 'physics' },
+  { label: 'Audio score', values: m => m.scores.audio + ' / 10', isScore: 'audio' },
+  { label: 'Complex motion', values: m => m.scores.motion + ' / 10', isScore: 'motion' },
+  { label: 'Value score', values: m => m.scores.value + ' / 10', isScore: 'value' },
+  { label: 'Round wins', values: m => m.wins },
+  { label: 'Best for', values: m => m.bestFor }
+];
+
+function specCellClass(m, row) {
+  if (!row.isScore) return '';
+  const allScores = MODELS.map(x => x.scores[row.isScore]);
+  const max = Math.max(...allScores);
+  const min = Math.min(...allScores);
+  if (m.scores[row.isScore] === max) return 'text-[var(--green)] font-semibold';
+  if (m.scores[row.isScore] === min) return 'text-[var(--red)]';
+  return 'text-[var(--text-dim)]';
+}
+
+specTableBody.innerHTML = specRows.map((row, i) => `
+  <tr class="border-b border-[var(--border)] last:border-b-0 hover:bg-[var(--surface-2)] transition-colors">
+    <td class="px-6 py-4 text-[var(--text-faded)] uppercase tracking-wider">${row.label}</td>
+    ${MODELS.map(m => `<td class="px-4 py-4 ${specCellClass(m, row)}">${row.values(m)}</td>`).join('')}
+  </tr>
+`).join('');
+
+/* ============================================================
+   EFFICIENCY TABLE (Table B — quality per credit)
+   ============================================================ */
+const efficiencyTableBody = document.getElementById('efficiency-table-body');
+
+const efficiencyData = MODELS.map(m => {
+  const qualityAvg = (m.scores.physics + m.scores.audio + m.scores.motion) / 3; // exclude value to avoid tautology
+  const realCost = m.pricing.equivalent || m.pricing.credits;
+  const qualityPer10Cr = (qualityAvg / realCost) * 10;
+  return { ...m, qualityAvg: +qualityAvg.toFixed(2), realCost, qualityPer10Cr: +qualityPer10Cr.toFixed(2) };
+}).sort((a, b) => b.qualityPer10Cr - a.qualityPer10Cr);
+
+const klingEff = efficiencyData.find(m => m.id === 'kling').qualityPer10Cr;
+
+const verdictTags = {
+  kling: { text: 'Best quality-for-price', color: '#84cc16' },
+  grok: { text: 'Cheap experiments only', color: '#f97316' },
+  wan: { text: 'Worse than cheaper Grok', color: '#ef4444' },
+  seedance: { text: 'Premium tax — hero shots', color: '#d4b878' },
+  veo: { text: 'Pay extra for audio + 4K', color: '#60a5fa' }
+};
+
+efficiencyTableBody.innerHTML = efficiencyData.map((m, i) => {
+  const ratio = (m.qualityPer10Cr / klingEff);
+  const ratioText = m.id === 'kling' ? 'baseline' : (ratio > 1 ? `${ratio.toFixed(2)}× better` : `${ratio.toFixed(2)}× of Kling`);
+  const ratioColor = m.id === 'kling' ? 'var(--text-dim)' : (ratio >= 1 ? 'var(--green)' : 'var(--red)');
+  const v = verdictTags[m.id];
+  const isTop = i === 0;
+  const maxQpc = efficiencyData[0].qualityPer10Cr;
+  const barPct = (m.qualityPer10Cr / maxQpc) * 100;
+
+  return `
+    <tr class="border-b border-[var(--border)] last:border-b-0 hover:bg-[var(--surface-2)] transition-colors ${isTop ? 'bg-[var(--surface-2)]' : ''}">
+      <td class="px-6 py-5">
+        <div class="ff-display text-2xl ${isTop ? '' : 'text-[var(--text-dim)]'}" style="${isTop ? 'color: var(--gold);' : ''}">${String(i+1).padStart(2,'0')}</div>
+      </td>
+      <td class="px-4 py-5">
+        <div class="flex items-center gap-3">
+          <span class="w-2 h-8 rounded-full" style="background: ${m.color};"></span>
+          <div>
+            <div class="ff-display text-lg">${m.name}</div>
+            <div class="ff-mono text-[10px] text-[var(--text-faded)] uppercase">${m.pricing.res} · ${m.pricing.length}s</div>
+          </div>
+        </div>
+      </td>
+      <td class="px-4 py-5">
+        <div class="ff-display text-2xl">${m.qualityAvg}</div>
+        <div class="ff-mono text-[10px] text-[var(--text-faded)] uppercase">/ 10</div>
+      </td>
+      <td class="px-4 py-5">
+        <div class="ff-mono text-sm">${m.realCost} cr</div>
+      </td>
+      <td class="px-4 py-5">
+        <div class="flex items-center gap-3">
+          <div class="ff-display text-xl tabular-nums w-12" style="color: ${m.color};">${m.qualityPer10Cr}</div>
+          <div class="w-24 h-1.5 rounded-full bg-[var(--bg)] overflow-hidden">
+            <div class="bar-fill h-full rounded-full" style="background: ${m.color}; --scale: ${barPct/100};"></div>
+          </div>
+        </div>
+      </td>
+      <td class="px-4 py-5 ff-mono text-xs" style="color: ${ratioColor};">${ratioText}</td>
+      <td class="px-4 py-5">
+        <span class="inline-block ff-mono text-[10px] uppercase tracking-widest px-3 py-1.5 rounded-full" style="background: ${v.color}22; color: ${v.color}; border: 1px solid ${v.color}55;">${v.text}</span>
+      </td>
+    </tr>
+  `;
+}).join('');
+
+setTimeout(() => {
+  efficiencyTableBody.querySelectorAll('.bar-fill').forEach(b => b.classList.add('grow'));
+}, 1200);
+
+/* ============================================================
+   SCROLL-SPY NAV (active link on scroll)
+   ============================================================ */
+const navLinks = document.querySelectorAll('.nav-link');
+const sections = ['contenders', 'rounds', 'radar', 'value', 'matrix', 'verdict']
+  .map(id => document.getElementById(id))
+  .filter(Boolean);
+
+const spy = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      const link = document.querySelector(`.nav-link[href="#${e.target.id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+
+sections.forEach(s => spy.observe(s));
+
+/* ============================================================
+   CHAMPION RING
+   ============================================================ */
+const championObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const ring = document.getElementById('champion-ring');
+      const circ = 540;
+      ring.style.strokeDashoffset = circ - (circ * 9 / 10);
+      championObserver.disconnect();
+    }
+  });
+}, { threshold: 0.4 });
+championObserver.observe(document.getElementById('champion-ring'));
+
+/* ============================================================
+   EXPORT (print)
+   ============================================================ */
+document.getElementById('export-btn').addEventListener('click', () => {
+  window.print();
+});
+
+/* ============================================================
+   CURSOR FOLLOW GLOW (subtle desktop only)
+   ============================================================ */
+if (window.matchMedia('(pointer: fine)').matches) {
+  const glow = document.createElement('div');
+  glow.style.cssText = `
+    position: fixed; pointer-events: none; z-index: 99;
+    width: 400px; height: 400px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,184,120,0.06) 0%, transparent 70%);
+    transform: translate(-50%,-50%); transition: opacity 0.3s;
+    mix-blend-mode: screen;
+  `;
+  document.body.appendChild(glow);
+  document.addEventListener('mousemove', (e) => {
+    glow.style.left = e.clientX + 'px';
+    glow.style.top = e.clientY + 'px';
+  });
+}
+</script>
+
+</body>
+</html>

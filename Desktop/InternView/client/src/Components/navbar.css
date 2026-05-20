@@ -1,0 +1,45 @@
+*{
+    margin: 0;
+    padding: 0;
+}
+img{
+    width: 120px;
+}
+nav{
+    width: 100%;
+    background-color: #fff;
+    box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+}
+.nav-container{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    height: 80px;
+}
+ul{
+    display: flex;
+}
+
+.elem{
+    display: flex;
+    margin-left: 34px;
+    justify-content: space-around;
+
+}
+
+ul p{
+    margin-left: 30px;
+    color: black;
+}
+
+.search{
+    position: relative;
+    left: 34%;
+    margin-top: 15px;
+}
+
+.search i{
+    font-size: 20px;
+    ;
+}
