@@ -1,0 +1,2945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Perplexity — Workplace Intelligence, Reimagined</title>
+
+<!-- Fonts: Fraunces (display serif), Geist (body), JetBrains Mono (data) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=JetBrains+Mono:wght@300;400;500;600&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<style>
+  :root {
+    --bg-0: #07090C;
+    --bg-1: #0B1014;
+    --bg-2: #0F151B;
+    --ink-100: #F5F7FA;
+    --ink-80: #C7D1DB;
+    --ink-60: #8593A1;
+    --ink-40: #4F5A66;
+    --teal: #20B8C5;
+    --teal-glow: #1FB8CD;
+    --teal-deep: #0B6E78;
+    --amber: #E8C988;
+    --rose: #E07A6B;
+    --line: rgba(255,255,255,0.06);
+    --line-2: rgba(255,255,255,0.12);
+  }
+
+  * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-0);
+    color: var(--ink-100);
+    font-family: 'Geist', system-ui, sans-serif;
+    overflow-x: hidden;
+    font-weight: 400;
+    letter-spacing: -0.005em;
+  }
+
+  .font-display { font-family: 'Fraunces', serif; font-optical-sizing: auto; }
+  .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* Ambient mesh background */
+  .mesh-bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(32, 184, 197, 0.18), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 85% 30%, rgba(232, 201, 136, 0.08), transparent 60%),
+      radial-gradient(ellipse 70% 70% at 50% 100%, rgba(11, 110, 120, 0.25), transparent 60%);
+  }
+
+  /* Grain overlay */
+  .grain {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Grid pattern */
+  .grid-lines {
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .glass {
+    background: rgba(15, 21, 27, 0.55);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid var(--line);
+  }
+
+  .glass-strong {
+    background: linear-gradient(180deg, rgba(20,28,36,0.85) 0%, rgba(11,16,20,0.75) 100%);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    border: 1px solid var(--line-2);
+  }
+
+  .teal-glow {
+    box-shadow:
+      0 0 0 1px rgba(32, 184, 197, 0.25),
+      0 0 40px rgba(32, 184, 197, 0.15),
+      0 0 80px rgba(32, 184, 197, 0.08);
+  }
+
+  .text-gradient {
+    background: linear-gradient(135deg, #F5F7FA 0%, #20B8C5 50%, #E8C988 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .text-teal-grad {
+    background: linear-gradient(135deg, #20B8C5 0%, #67E8D7 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Hero orb */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.6;
+    animation: drift 18s ease-in-out infinite;
+  }
+  @keyframes drift {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(40px, -30px) scale(1.1); }
+    66% { transform: translate(-30px, 20px) scale(0.95); }
+  }
+
+  /* Marquee */
+  .marquee {
+    display: flex; gap: 4rem;
+    animation: scroll 40s linear infinite;
+    width: max-content;
+  }
+  @keyframes scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* Animated bar */
+  .bar-fill {
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bar-fill.in { transform: scaleX(var(--scale, 1)); }
+
+  /* Radial progress */
+  .radial-track { stroke: rgba(255,255,255,0.06); }
+  .radial-fill {
+    stroke-dasharray: 565.48;
+    stroke-dashoffset: 565.48;
+    transition: stroke-dashoffset 2s cubic-bezier(0.22, 1, 0.36, 1);
+    filter: drop-shadow(0 0 8px rgba(32, 184, 197, 0.6));
+  }
+  .radial-fill.in { stroke-dashoffset: var(--offset); }
+
+  /* Pulse dot */
+  .pulse-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #20B8C5;
+    box-shadow: 0 0 0 0 rgba(32, 184, 197, 0.7);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(32, 184, 197, 0.6); }
+    70% { box-shadow: 0 0 0 14px rgba(32, 184, 197, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(32, 184, 197, 0); }
+  }
+
+  /* Hover lift */
+  .lift { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s; }
+  .lift:hover { transform: translateY(-4px); border-color: rgba(32, 184, 197, 0.35); }
+
+  /* Reveal */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 1s, transform 1s cubic-bezier(0.22, 1, 0.36, 1); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg-0); }
+  ::-webkit-scrollbar-thumb { background: rgba(32, 184, 197, 0.3); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(32, 184, 197, 0.5); }
+
+  /* Star field */
+  .star {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: #20B8C5;
+    border-radius: 50%;
+    opacity: 0;
+    animation: twinkle 4s infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 0.8; }
+  }
+
+  /* Sparkline animation */
+  .sparkline path {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    transition: stroke-dashoffset 2.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sparkline.in path { stroke-dashoffset: 0; }
+
+  /* Heatmap cell */
+  .heat-cell { transition: opacity 0.6s, transform 0.4s; }
+  .heat-cell:hover { transform: scale(1.4); z-index: 10; }
+
+  /* Btn */
+  .btn-primary {
+    background: linear-gradient(135deg, #20B8C5 0%, #0B6E78 100%);
+    box-shadow: 0 8px 32px rgba(32, 184, 197, 0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+    transition: all 0.3s;
+  }
+  .btn-primary:hover {
+    box-shadow: 0 12px 40px rgba(32, 184, 197, 0.55), inset 0 1px 0 rgba(255,255,255,0.3);
+    transform: translateY(-1px);
+  }
+  .btn-ghost {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--line-2);
+    transition: all 0.3s;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.08); border-color: rgba(32, 184, 197, 0.4); }
+
+  /* Section label */
+  .section-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--teal); padding: 6px 14px;
+    border: 1px solid rgba(32, 184, 197, 0.25);
+    border-radius: 100px;
+    background: rgba(32, 184, 197, 0.05);
+  }
+
+  /* Connector node */
+  .node-line { stroke: rgba(32, 184, 197, 0.3); stroke-dasharray: 4 4; }
+  .node-pulse {
+    animation: nodePulse 3s infinite;
+  }
+  @keyframes nodePulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  /* ============ WORKFLOW PANEL (modal/drawer) ============ */
+  .panel-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(5, 7, 10, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .panel-overlay.open { opacity: 1; pointer-events: auto; }
+
+  .panel-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: 100%; max-width: 920px;
+    background: linear-gradient(180deg, rgba(15,21,27,0.96), rgba(7,9,12,0.98));
+    border-left: 1px solid var(--line-2);
+    z-index: 101;
+    transform: translateX(100%);
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow-y: auto;
+    box-shadow: -40px 0 80px rgba(0,0,0,0.5);
+  }
+  .panel-drawer.open { transform: translateX(0); }
+  .panel-drawer::-webkit-scrollbar { width: 6px; }
+
+  .panel-close {
+    position: sticky; top: 0; z-index: 10;
+    background: linear-gradient(180deg, rgba(15,21,27,0.95), rgba(15,21,27,0.6));
+    backdrop-filter: blur(12px);
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .panel-close-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--line-2);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--ink-80);
+    transition: all 0.3s;
+  }
+  .panel-close-btn:hover {
+    background: rgba(32,184,197,0.15);
+    border-color: var(--teal);
+    color: var(--teal);
+    transform: rotate(90deg);
+  }
+
+  /* Step number circle */
+  .step-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, rgba(32,184,197,0.18), rgba(32,184,197,0.05));
+    border: 1px solid rgba(32,184,197,0.35);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    color: var(--teal); flex-shrink: 0;
+    box-shadow: 0 0 20px rgba(32,184,197,0.15);
+  }
+
+  /* Step connector line */
+  .step-line {
+    position: absolute; left: 15px; top: 36px; bottom: -20px;
+    width: 1px;
+    background: linear-gradient(180deg, rgba(32,184,197,0.4), rgba(32,184,197,0.05));
+  }
+
+  /* Slack mock */
+  .slack-mock {
+    background: #1A1D21;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.06);
+    overflow: hidden;
+    font-family: 'Geist', sans-serif;
+  }
+  .slack-header {
+    padding: 12px 16px;
+    background: #19171D;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .slack-msg {
+    padding: 10px 16px;
+    display: flex; gap: 12px;
+    transition: background 0.3s;
+  }
+  .slack-msg:hover { background: rgba(255,255,255,0.02); }
+  .slack-avatar {
+    width: 36px; height: 36px; border-radius: 6px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: white; font-weight: 600;
+  }
+
+  /* Typing dots */
+  .typing-dots span {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--teal);
+    margin: 0 1.5px;
+    animation: typing 1.4s infinite both;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing {
+    0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-3px); }
+  }
+
+  /* Sheets mock */
+  .sheet-mock {
+    background: #0F1419;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.06);
+    overflow: hidden;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  }
+  .sheet-row { display: grid; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .sheet-cell {
+    padding: 8px 12px;
+    border-right: 1px solid rgba(255,255,255,0.04);
+    color: var(--ink-80);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sheet-cell:last-child { border-right: none; }
+  .sheet-cell.header {
+    background: rgba(15,157,88,0.08);
+    color: #0F9D58;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .sheet-cell.ai {
+    background: rgba(32,184,197,0.06);
+    color: var(--teal);
+    position: relative;
+  }
+  .sheet-cell.ai::before {
+    content: '✦';
+    margin-right: 6px;
+    color: var(--teal);
+    opacity: 0.7;
+  }
+
+  /* Reveal-when-panel-opens for step rows */
+  .panel-step {
+    opacity: 0;
+    transform: translateX(20px);
+    transition: opacity 0.6s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .panel-drawer.open .panel-step { opacity: 1; transform: translateX(0); }
+
+  /* Prevent body scroll when panel open */
+  body.panel-locked { overflow: hidden; }
+
+  /* Tab pills */
+  .tab-pill {
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    background: rgba(32,184,197,0.06);
+    border: 1px solid rgba(32,184,197,0.18);
+    color: var(--teal);
+  }
+
+  /* Prompt chip */
+  .prompt-chip {
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line-2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-80);
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .prompt-chip:hover {
+    background: rgba(32,184,197,0.06);
+    border-color: rgba(32,184,197,0.4);
+    color: white;
+    transform: translateX(4px);
+  }
+  .prompt-chip .at {
+    color: var(--teal);
+    margin-right: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="mesh-bg"></div>
+<div class="grain"></div>
+
+<!-- ============ NAV ============ -->
+<nav class="fixed top-0 left-0 right-0 z-50 px-6 md:px-12 py-5">
+  <div class="glass rounded-full max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: linear-gradient(135deg, #20B8C5, #0B6E78);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L4 7v10l8 5 8-5V7l-8-5z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M12 12l8-5M12 12v10M12 12L4 7" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="font-display text-lg font-medium tracking-tight">Perplexity<span style="color:var(--teal)">.</span></span>
+    </div>
+    <div class="hidden md:flex items-center gap-8 text-sm text-[color:var(--ink-80)]">
+      <a href="#integrations" class="hover:text-white transition">Integrations</a>
+      <a href="#performance" class="hover:text-white transition">Performance</a>
+      <a href="#departments" class="hover:text-white transition">Departments</a>
+      <a href="#intelligence" class="hover:text-white transition">Intelligence</a>
+    </div>
+    <div class="hidden md:flex items-center gap-2 text-xs font-mono text-[color:var(--ink-60)]">
+      <span class="pulse-dot" style="width:6px;height:6px"></span>
+      <span class="uppercase tracking-widest">Live · research mode</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="relative min-h-screen flex items-center pt-32 pb-20 px-6 md:px-12 overflow-hidden grid-lines">
+  <!-- Orbs -->
+  <div class="orb" style="width:500px;height:500px;background:#20B8C5;top:-100px;left:-100px;"></div>
+  <div class="orb" style="width:400px;height:400px;background:#E8C988;bottom:-100px;right:-100px;animation-delay:-6s;"></div>
+  <div class="orb" style="width:300px;height:300px;background:#0B6E78;top:40%;right:30%;animation-delay:-12s;opacity:0.4;"></div>
+
+  <!-- Stars -->
+  <div id="stars" class="absolute inset-0 pointer-events-none"></div>
+
+  <div class="max-w-7xl mx-auto w-full relative z-10">
+    <div class="grid lg:grid-cols-12 gap-12 items-center">
+
+      <div class="lg:col-span-7 reveal">
+        <div class="section-label mb-8">
+          <span class="pulse-dot"></span>
+          <span>Workplace intelligence · v.2026</span>
+        </div>
+
+        <h1 class="font-display font-light leading-[0.95] tracking-[-0.04em] text-[clamp(2.8rem,7vw,6.5rem)] mb-8">
+          The workplace<br/>
+          <span class="font-display italic" style="color:var(--ink-80)">runs on</span>
+          <span class="text-gradient font-medium">answers,</span><br/>
+          not searches.
+        </h1>
+
+        <p class="text-lg md:text-xl text-[color:var(--ink-80)] max-w-xl mb-10 leading-relaxed font-light">
+          Perplexity collapses research, analysis, and decision-making into a single fluent layer across every tool your team already uses. From Slack to Sheets, from LinkedIn to live market data — one interface, real sources, zero context switching.
+        </p>
+
+        <div class="flex flex-wrap gap-3 mb-12">
+          <a href="#integrations" class="btn-primary px-7 py-3.5 rounded-full text-white font-medium flex items-center gap-2">
+            Explore the workflows
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 5v14m-7-7l7 7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="#intelligence" class="btn-ghost px-7 py-3.5 rounded-full text-white font-medium">See the research pipeline</a>
+        </div>
+
+        <!-- Stat strip -->
+        <div class="grid grid-cols-3 gap-8 max-w-2xl pt-8 border-t border-[color:var(--line)]">
+          <div>
+            <div class="font-display text-4xl font-light tracking-tight" data-count="73">0<span style="color:var(--teal)">%</span></div>
+            <div class="text-xs font-mono uppercase tracking-widest text-[color:var(--ink-60)] mt-1">Research time saved</div>
+          </div>
+          <div>
+            <div class="font-display text-4xl font-light tracking-tight" data-count="400">0<span style="color:var(--teal)">+</span></div>
+            <div class="text-xs font-mono uppercase tracking-widest text-[color:var(--ink-60)] mt-1">App connectors</div>
+          </div>
+          <div>
+            <div class="font-display text-4xl font-light tracking-tight" data-count="24">0<span style="color:var(--teal)">/7</span></div>
+            <div class="text-xs font-mono uppercase tracking-widest text-[color:var(--ink-60)] mt-1">Always-on agents</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero visual: orbital interface mock -->
+      <div class="lg:col-span-5 reveal" style="transition-delay: 0.2s">
+        <div class="relative aspect-square max-w-[520px] mx-auto">
+
+          <!-- Central card -->
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="glass-strong teal-glow rounded-3xl p-6 w-72 z-20">
+              <div class="flex items-center gap-2 mb-4">
+                <div class="w-2 h-2 rounded-full bg-red-400"></div>
+                <div class="w-2 h-2 rounded-full bg-yellow-400"></div>
+                <div class="w-2 h-2 rounded-full bg-green-400"></div>
+                <div class="ml-auto font-mono text-[10px] text-[color:var(--ink-60)]">perplexity.live</div>
+              </div>
+              <div class="font-mono text-[10px] text-[color:var(--teal)] mb-2 flex items-center gap-1.5">
+                <span class="pulse-dot" style="width:6px;height:6px"></span> ANALYZING
+              </div>
+              <div class="font-display text-base font-light leading-snug mb-4">
+                Pulling Q4 competitor pricing across 12 sources, cross-referencing with our LinkedIn outbound data…
+              </div>
+              <!-- progress -->
+              <div class="space-y-2.5">
+                <div>
+                  <div class="flex justify-between font-mono text-[10px] mb-1">
+                    <span class="text-[color:var(--ink-60)]">SOURCES PARSED</span>
+                    <span style="color:var(--teal)">347</span>
+                  </div>
+                  <div class="h-1 rounded-full bg-white/5 overflow-hidden">
+                    <div class="h-full rounded-full bar-fill" style="--scale:0.78;background:linear-gradient(90deg,#20B8C5,#67E8D7);"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-mono text-[10px] mb-1">
+                    <span class="text-[color:var(--ink-60)]">CONFIDENCE</span>
+                    <span style="color:var(--teal)">96.4%</span>
+                  </div>
+                  <div class="h-1 rounded-full bg-white/5 overflow-hidden">
+                    <div class="h-full rounded-full bar-fill" style="--scale:0.96;background:linear-gradient(90deg,#20B8C5,#67E8D7);transition-delay:0.3s"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-[color:var(--line)] flex items-center justify-between font-mono text-[10px] text-[color:var(--ink-60)]">
+                <span>↳ Slack · Sheets · Gmail</span>
+                <span>2.3s</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating chips -->
+          <div class="absolute top-6 left-0 glass rounded-2xl p-3 flex items-center gap-2.5 w-fit z-30" style="animation: drift 12s ease-in-out infinite;">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:#4A154B">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></svg>
+            </div>
+            <div>
+              <div class="text-xs font-medium">Slack</div>
+              <div class="font-mono text-[9px] text-[color:var(--ink-60)]">@perplexity replied</div>
+            </div>
+          </div>
+
+          <div class="absolute top-1/3 right-0 glass rounded-2xl p-3 flex items-center gap-2.5 w-fit z-30" style="animation: drift 14s ease-in-out infinite -3s;">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:#0F9D58">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm0 4h-6V5h6v2zM5 5h6v6H5V5zm0 8h6v6H5v-6zm14 6h-6v-6h6v6z"/></svg>
+            </div>
+            <div>
+              <div class="text-xs font-medium">Sheets</div>
+              <div class="font-mono text-[9px] text-[color:var(--ink-60)]">347 cells enriched</div>
+            </div>
+          </div>
+
+          <div class="absolute bottom-6 left-4 glass rounded-2xl p-3 flex items-center gap-2.5 w-fit z-30" style="animation: drift 11s ease-in-out infinite -7s;">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:#0A66C2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.063 2.063 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            </div>
+            <div>
+              <div class="text-xs font-medium">LinkedIn</div>
+              <div class="font-mono text-[9px] text-[color:var(--ink-60)]">128 prospects scored</div>
+            </div>
+          </div>
+
+          <div class="absolute bottom-1/3 right-2 glass rounded-2xl p-3 flex items-center gap-2.5 w-fit z-30" style="animation: drift 13s ease-in-out infinite -5s;">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#20B8C5,#0B6E78)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            </div>
+            <div>
+              <div class="text-xs font-medium">Live web</div>
+              <div class="font-mono text-[9px] text-[color:var(--ink-60)]">1,204 sources cited</div>
+            </div>
+          </div>
+
+          <!-- Orbital ring -->
+          <svg class="absolute inset-0 w-full h-full" viewBox="0 0 400 400" fill="none">
+            <circle cx="200" cy="200" r="180" stroke="rgba(32, 184, 197, 0.12)" stroke-dasharray="2 6" stroke-width="1"/>
+            <circle cx="200" cy="200" r="140" stroke="rgba(32, 184, 197, 0.08)" stroke-dasharray="2 6" stroke-width="1"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logo marquee at bottom -->
+  <div class="absolute bottom-8 left-0 right-0 overflow-hidden">
+    <div class="text-center font-mono text-[10px] uppercase tracking-[0.25em] text-[color:var(--ink-60)] mb-4">Native integrations · 400+ and growing</div>
+    <div class="marquee text-[color:var(--ink-60)] font-display italic text-2xl">
+      <span>Slack</span><span>·</span><span>Notion</span><span>·</span><span>Google Sheets</span><span>·</span><span>Gmail</span><span>·</span><span>Salesforce</span><span>·</span><span>HubSpot</span><span>·</span><span>GitHub</span><span>·</span><span>Linear</span><span>·</span><span>Asana</span><span>·</span><span>LinkedIn</span><span>·</span><span>Jira</span><span>·</span><span>Figma</span><span>·</span>
+      <span>Slack</span><span>·</span><span>Notion</span><span>·</span><span>Google Sheets</span><span>·</span><span>Gmail</span><span>·</span><span>Salesforce</span><span>·</span><span>HubSpot</span><span>·</span><span>GitHub</span><span>·</span><span>Linear</span><span>·</span><span>Asana</span><span>·</span><span>LinkedIn</span><span>·</span><span>Jira</span><span>·</span><span>Figma</span><span>·</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INTEGRATIONS ============ -->
+<section id="integrations" class="relative py-32 px-6 md:px-12">
+  <div class="max-w-7xl mx-auto relative z-10">
+
+    <div class="mb-20 reveal">
+      <div class="section-label mb-6">
+        <span>01 · Workflow integrations</span>
+      </div>
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+        <h2 class="font-display font-light tracking-[-0.03em] text-[clamp(2rem,5vw,4.5rem)] leading-[0.95] max-w-3xl">
+          One layer of intelligence,<br/>
+          <span class="font-display italic" style="color:var(--teal)">every tool</span> you open.
+        </h2>
+        <p class="text-[color:var(--ink-80)] max-w-md text-lg font-light">
+          Perplexity is not another tab. It lives inside Slack, your spreadsheets, your inbox, your CRM — surfacing answers exactly where the work happens.
+        </p>
+      </div>
+    </div>
+
+    <!-- Integration grid -->
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+      <!-- SLACK -->
+      <div class="glass rounded-3xl p-8 lift reveal cursor-pointer group relative" data-panel="slack" role="button" tabindex="0" aria-label="Open Slack workflow panel">
+        <div class="flex items-center justify-between mb-6">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:#4A154B">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></svg>
+          </div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)] flex items-center gap-1.5">
+            <span class="pulse-dot" style="width:6px;height:6px"></span> CONNECTED
+          </div>
+        </div>
+        <h3 class="font-display text-2xl font-medium mb-2">Slack</h3>
+        <p class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-6">Mention @perplexity in any channel or DM. Get briefings, citations, and decisions without leaving the conversation.</p>
+        <div class="space-y-3 text-xs font-mono pt-5 border-t border-[color:var(--line)]">
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">USE CASE</span><span>Team Q&A · briefings</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">TIME SAVED</span><span style="color:var(--teal)">~4.2h / wk</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">EFFICIENCY</span><span>9.7 / 10</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">AUTOMATION</span><span>HIGH</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">ACCURACY</span><span>96.4%</span></div>
+        </div>
+        <div class="mt-5 pt-4 border-t border-[color:var(--line)] flex items-center justify-between text-xs">
+          <span class="font-mono text-[10px] text-[color:var(--ink-60)] uppercase tracking-widest">↳ Open workflow</span>
+          <span class="font-mono text-[color:var(--teal)] group-hover:translate-x-1 transition-transform">→</span>
+        </div>
+      </div>
+
+      <!-- SHEETS -->
+      <div class="glass rounded-3xl p-8 lift reveal cursor-pointer group relative" data-panel="sheets" role="button" tabindex="0" aria-label="Open Google Sheets workflow panel" style="transition-delay:0.08s">
+        <div class="flex items-center justify-between mb-6">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:#0F9D58">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm0 4h-6V5h6v2zM5 5h6v6H5V5zm0 8h6v6H5v-6zm14 6h-6v-6h6v6z"/></svg>
+          </div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)] flex items-center gap-1.5">
+            <span class="pulse-dot" style="width:6px;height:6px"></span> CONNECTED
+          </div>
+        </div>
+        <h3 class="font-display text-2xl font-medium mb-2">Google Sheets</h3>
+        <p class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-6">Enrich a column with live, cited research. Clean messy data, normalise formats, compute analysis without writing a formula.</p>
+        <div class="space-y-3 text-xs font-mono pt-5 border-t border-[color:var(--line)]">
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">USE CASE</span><span>Enrichment · cleanup</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">TIME SAVED</span><span style="color:var(--teal)">~6.8h / wk</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">EFFICIENCY</span><span>9.6 / 10</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">AUTOMATION</span><span>VERY HIGH</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">ACCURACY</span><span>97.1%</span></div>
+        </div>
+        <div class="mt-5 pt-4 border-t border-[color:var(--line)] flex items-center justify-between text-xs">
+          <span class="font-mono text-[10px] text-[color:var(--ink-60)] uppercase tracking-widest">↳ Open workflow</span>
+          <span class="font-mono text-[color:var(--teal)] group-hover:translate-x-1 transition-transform">→</span>
+        </div>
+      </div>
+
+      <!-- LINKEDIN -->
+      <div class="glass rounded-3xl p-8 lift reveal cursor-pointer group relative" data-panel="linkedin" role="button" tabindex="0" aria-label="Open LinkedIn workflow panel" style="transition-delay:0.16s">
+        <div class="flex items-center justify-between mb-6">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:#0A66C2">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.063 2.063 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          </div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)] flex items-center gap-1.5">
+            <span class="pulse-dot" style="width:6px;height:6px"></span> CONNECTED
+          </div>
+        </div>
+        <h3 class="font-display text-2xl font-medium mb-2">LinkedIn Research</h3>
+        <p class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-6">Profile prospects in seconds. Score fit, surface mutual context, draft personalised outreach with verifiable sources.</p>
+        <div class="space-y-3 text-xs font-mono pt-5 border-t border-[color:var(--line)]">
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">USE CASE</span><span>Lead gen · prospecting</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">TIME SAVED</span><span style="color:var(--teal)">~8.4h / wk</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">EFFICIENCY</span><span>9.5 / 10</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">AUTOMATION</span><span>HIGH</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">ACCURACY</span><span>94.8%</span></div>
+        </div>
+        <div class="mt-5 pt-4 border-t border-[color:var(--line)] flex items-center justify-between text-xs">
+          <span class="font-mono text-[10px] text-[color:var(--ink-60)] uppercase tracking-widest">↳ Open workflow</span>
+          <span class="font-mono text-[color:var(--teal)] group-hover:translate-x-1 transition-transform">→</span>
+        </div>
+      </div>
+
+      <!-- PROJECT MGMT -->
+      <div class="glass rounded-3xl p-8 lift reveal cursor-pointer group relative" data-panel="pm" role="button" tabindex="0" aria-label="Open project management workflow panel">
+        <div class="flex items-center justify-between mb-6">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:#5E6AD2">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M3 3h7v7H3V3zm0 11h7v7H3v-7zm11-11h7v7h-7V3zm0 11h7v7h-7v-7z" fill="white"/></svg>
+          </div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)] flex items-center gap-1.5">
+            <span class="pulse-dot" style="width:6px;height:6px"></span> CONNECTED
+          </div>
+        </div>
+        <h3 class="font-display text-2xl font-medium mb-2">Project Management</h3>
+        <p class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-6">Linear, Jira, Asana, Notion — Perplexity reads tickets, summarises sprints, drafts updates and surfaces blockers automatically.</p>
+        <div class="space-y-3 text-xs font-mono pt-5 border-t border-[color:var(--line)]">
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">USE CASE</span><span>Sprint · status updates</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">TIME SAVED</span><span style="color:var(--teal)">~5.1h / wk</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">EFFICIENCY</span><span>9.4 / 10</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">AUTOMATION</span><span>HIGH</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">ACCURACY</span><span>95.2%</span></div>
+        </div>
+        <div class="mt-5 pt-4 border-t border-[color:var(--line)] flex items-center justify-between text-xs">
+          <span class="font-mono text-[10px] text-[color:var(--ink-60)] uppercase tracking-widest">↳ Open workflow</span>
+          <span class="font-mono text-[color:var(--teal)] group-hover:translate-x-1 transition-transform">→</span>
+        </div>
+      </div>
+
+      <!-- ANALYTICS -->
+      <div class="glass rounded-3xl p-8 lift reveal cursor-pointer group relative" data-panel="analytics" role="button" tabindex="0" aria-label="Open Analytics workflow panel" style="transition-delay:0.08s">
+        <div class="flex items-center justify-between mb-6">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#F59E0B,#D97706)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 4 4 5-5"/></svg>
+          </div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)] flex items-center gap-1.5">
+            <span class="pulse-dot" style="width:6px;height:6px"></span> CONNECTED
+          </div>
+        </div>
+        <h3 class="font-display text-2xl font-medium mb-2">Analytics & BI</h3>
+        <p class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-6">Ask plain-language questions over GA4, Mixpanel, BigQuery. Get interactive dashboards and narrative explanations of what changed.</p>
+        <div class="space-y-3 text-xs font-mono pt-5 border-t border-[color:var(--line)]">
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">USE CASE</span><span>BI · dashboards</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">TIME SAVED</span><span style="color:var(--teal)">~7.6h / wk</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">EFFICIENCY</span><span>9.8 / 10</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">AUTOMATION</span><span>VERY HIGH</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">ACCURACY</span><span>98.3%</span></div>
+        </div>
+        <div class="mt-5 pt-4 border-t border-[color:var(--line)] flex items-center justify-between text-xs">
+          <span class="font-mono text-[10px] text-[color:var(--ink-60)] uppercase tracking-widest">↳ Open workflow</span>
+          <span class="font-mono text-[color:var(--teal)] group-hover:translate-x-1 transition-transform">→</span>
+        </div>
+      </div>
+
+      <!-- WEB RESEARCH -->
+      <div class="glass rounded-3xl p-8 lift reveal cursor-pointer group relative" data-panel="research" role="button" tabindex="0" aria-label="Open Web research workflow panel" style="transition-delay:0.16s">
+        <div class="flex items-center justify-between mb-6">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#20B8C5,#0B6E78)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>
+          </div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)] flex items-center gap-1.5">
+            <span class="pulse-dot" style="width:6px;height:6px"></span> CONNECTED
+          </div>
+        </div>
+        <h3 class="font-display text-2xl font-medium mb-2">Web research & scraping</h3>
+        <p class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-6">Scrape any site, parse any document, extract any pattern. Every claim arrives with citations — no hallucinated facts.</p>
+        <div class="space-y-3 text-xs font-mono pt-5 border-t border-[color:var(--line)]">
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">USE CASE</span><span>Extraction · synthesis</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">TIME SAVED</span><span style="color:var(--teal)">~9.7h / wk</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">EFFICIENCY</span><span>9.9 / 10</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">AUTOMATION</span><span>VERY HIGH</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-60)]">ACCURACY</span><span>97.8%</span></div>
+        </div>
+        <div class="mt-5 pt-4 border-t border-[color:var(--line)] flex items-center justify-between text-xs">
+          <span class="font-mono text-[10px] text-[color:var(--ink-60)] uppercase tracking-widest">↳ Open workflow</span>
+          <span class="font-mono text-[color:var(--teal)] group-hover:translate-x-1 transition-transform">→</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PERFORMANCE DASHBOARD ============ -->
+<section id="performance" class="relative py-32 px-6 md:px-12">
+  <div class="max-w-7xl mx-auto relative z-10">
+
+    <div class="mb-20 reveal text-center">
+      <div class="section-label mb-6 mx-auto">
+        <span>02 · Productivity dashboard</span>
+      </div>
+      <h2 class="font-display font-light tracking-[-0.03em] text-[clamp(2rem,5vw,4.5rem)] leading-[0.95] max-w-4xl mx-auto">
+        Measured against<br/>
+        <span class="font-display italic" style="color:var(--teal)">every benchmark</span> that matters.
+      </h2>
+    </div>
+
+    <!-- Radial scorecards -->
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-12">
+      <!-- 1 -->
+      <div class="glass rounded-3xl p-6 text-center reveal radial-card" data-score="98">
+        <div class="relative w-32 h-32 mx-auto mb-4">
+          <svg width="128" height="128" viewBox="0 0 200 200" class="-rotate-90">
+            <circle cx="100" cy="100" r="90" fill="none" stroke-width="10" class="radial-track"/>
+            <circle cx="100" cy="100" r="90" fill="none" stroke-width="10" stroke-linecap="round" class="radial-fill" style="stroke:url(#g1);"/>
+            <defs><linearGradient id="g1" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#20B8C5"/><stop offset="1" stop-color="#67E8D7"/></linearGradient></defs>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <div class="font-display text-3xl font-light">9.8</div>
+            <div class="font-mono text-[9px] text-[color:var(--ink-60)] mt-0.5">/ 10</div>
+          </div>
+        </div>
+        <div class="font-display text-sm font-medium">Research speed</div>
+        <div class="font-mono text-[10px] text-[color:var(--ink-60)] mt-1 uppercase tracking-wider">↗ +47% vs Q3</div>
+      </div>
+
+      <div class="glass rounded-3xl p-6 text-center reveal radial-card" data-score="95" style="transition-delay:0.08s">
+        <div class="relative w-32 h-32 mx-auto mb-4">
+          <svg width="128" height="128" viewBox="0 0 200 200" class="-rotate-90">
+            <circle cx="100" cy="100" r="90" fill="none" stroke-width="10" class="radial-track"/>
+            <circle cx="100" cy="100" r="90" fill="none" stroke-width="10" stroke-linecap="round" class="radial-fill" style="stroke:url(#g2);"/>
+            <defs><linearGradient id="g2" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#20B8C5"/><stop offset="1" stop-color="#67E8D7"/></linearGradient></defs>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <div class="font-display text-3xl font-light">9.5</div>
+            <div class="font-mono text-[9px] text-[color:var(--ink-60)] mt-0.5">/ 10</div>
+          </div>
+        </div>
+        <div class="font-display text-sm font-medium">Information accuracy</div>
+        <div class="font-mono text-[10px] text-[color:var(--ink-60)] mt-1 uppercase tracking-wider">cited · verifiable</div>
+      </div>
+
+      <div class="glass rounded-3xl p-6 text-center reveal radial-card" data-score="97" style="transition-delay:0.16s">
+        <div class="relative w-32 h-32 mx-auto mb-4">
+          <svg width="128" height="128" viewBox="0 0 200 200" class="-rotate-90">
+            <circle cx="100" cy="100" r="90" fill="none" stroke-width="10" class="radial-track"/>
+            <circle cx="100" cy="100" r="90" fill="none" stroke-width="10" stroke-linecap="round" class="radial-fill" style="stroke:url(#g3);"/>
+            <defs><linearGradient id="g3" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#20B8C5"/><stop offset="1" stop-color="#67E8D7"/></linearGradient></defs>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <div class="font-display text-3xl font-light">9.7</div>
+            <div class="font-mono text-[9px] text-[color:var(--ink-60)] mt-0.5">/ 10</div>
+          </div>
+        </div>
+        <div class="font-display text-sm font-medium">Workflow efficiency</div>
+        <div class="font-mono text-[10px] text-[color:var(--ink-60)] mt-1 uppercase tracking-wider">↗ +62% vs Q3</div>
+      </div>
+
+      <div class="glass rounded-3xl p-6 text-center reveal radial-card" data-score="94" style="transition-delay:0.24s">
+        <div class="relative w-32 h-32 mx-auto mb-4">
+          <svg width="128" height="128" viewBox="0 0 200 200" class="-rotate-90">
+            <circle cx="100" cy="100" r="90" fill="none" stroke-width="10" class="radial-track"/>
+            <circle cx="100" cy="100" r="90" fill="none" stroke-width="10" stroke-linecap="round" class="radial-fill" style="stroke:url(#g4);"/>
+            <defs><linearGradient id="g4" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#20B8C5"/><stop offset="1" stop-color="#67E8D7"/></linearGradient></defs>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <div class="font-display text-3xl font-light">9.4</div>
+            <div class="font-mono text-[9px] text-[color:var(--ink-60)] mt-0.5">/ 10</div>
+          </div>
+        </div>
+        <div class="font-display text-sm font-medium">Collaboration</div>
+        <div class="font-mono text-[10px] text-[color:var(--ink-60)] mt-1 uppercase tracking-wider">team-native</div>
+      </div>
+
+      <div class="glass rounded-3xl p-6 text-center reveal radial-card" data-score="96" style="transition-delay:0.32s">
+        <div class="relative w-32 h-32 mx-auto mb-4">
+          <svg width="128" height="128" viewBox="0 0 200 200" class="-rotate-90">
+            <circle cx="100" cy="100" r="90" fill="none" stroke-width="10" class="radial-track"/>
+            <circle cx="100" cy="100" r="90" fill="none" stroke-width="10" stroke-linecap="round" class="radial-fill" style="stroke:url(#g5);"/>
+            <defs><linearGradient id="g5" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#20B8C5"/><stop offset="1" stop-color="#67E8D7"/></linearGradient></defs>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <div class="font-display text-3xl font-light">9.6</div>
+            <div class="font-mono text-[9px] text-[color:var(--ink-60)] mt-0.5">/ 10</div>
+          </div>
+        </div>
+        <div class="font-display text-sm font-medium">Decision intelligence</div>
+        <div class="font-mono text-[10px] text-[color:var(--ink-60)] mt-1 uppercase tracking-wider">multi-source synthesis</div>
+      </div>
+    </div>
+
+    <!-- Large dashboard panel -->
+    <div class="grid lg:grid-cols-12 gap-4 reveal">
+
+      <!-- Sparkline trend -->
+      <div class="lg:col-span-7 glass-strong rounded-3xl p-8">
+        <div class="flex items-start justify-between mb-6">
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)] mb-2">Live · workplace queries</div>
+            <div class="font-display text-3xl font-light tracking-tight">2,147,302 <span class="text-base text-[color:var(--ink-60)] font-mono">/ today</span></div>
+          </div>
+          <div class="text-right">
+            <div class="font-mono text-[10px] text-[color:var(--teal)] uppercase tracking-widest">↑ 18.4%</div>
+            <div class="font-mono text-[10px] text-[color:var(--ink-60)]">vs yesterday</div>
+          </div>
+        </div>
+        <!-- sparkline -->
+        <svg viewBox="0 0 600 160" class="w-full sparkline" id="spark">
+          <defs>
+            <linearGradient id="sparkfill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#20B8C5" stop-opacity="0.4"/>
+              <stop offset="1" stop-color="#20B8C5" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- grid -->
+          <line x1="0" y1="40" x2="600" y2="40" stroke="rgba(255,255,255,0.04)"/>
+          <line x1="0" y1="80" x2="600" y2="80" stroke="rgba(255,255,255,0.04)"/>
+          <line x1="0" y1="120" x2="600" y2="120" stroke="rgba(255,255,255,0.04)"/>
+          <path d="M0,130 L40,120 L80,110 L120,115 L160,95 L200,100 L240,75 L280,80 L320,55 L360,65 L400,40 L440,50 L480,30 L520,38 L560,20 L600,28 L600,160 L0,160 Z" fill="url(#sparkfill)"/>
+          <path d="M0,130 L40,120 L80,110 L120,115 L160,95 L200,100 L240,75 L280,80 L320,55 L360,65 L400,40 L440,50 L480,30 L520,38 L560,20 L600,28" fill="none" stroke="#20B8C5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" filter="drop-shadow(0 0 8px #20B8C5)"/>
+          <!-- dots -->
+          <circle cx="600" cy="28" r="5" fill="#20B8C5" filter="drop-shadow(0 0 8px #20B8C5)"/>
+          <circle cx="600" cy="28" r="10" fill="none" stroke="#20B8C5" stroke-width="1" opacity="0.4"/>
+        </svg>
+        <div class="grid grid-cols-7 gap-2 mt-4 font-mono text-[10px] text-[color:var(--ink-60)]">
+          <span class="text-center">MON</span><span class="text-center">TUE</span><span class="text-center">WED</span><span class="text-center">THU</span><span class="text-center">FRI</span><span class="text-center">SAT</span><span class="text-center">SUN</span>
+        </div>
+      </div>
+
+      <!-- Activity heatmap -->
+      <div class="lg:col-span-5 glass-strong rounded-3xl p-8">
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)] mb-2">Activity · last 12 weeks</div>
+        <div class="font-display text-2xl font-light mb-6 tracking-tight">Org-wide query density</div>
+        <div class="grid grid-cols-12 gap-1.5" id="heatmap"></div>
+        <div class="flex items-center justify-between mt-5 font-mono text-[10px] text-[color:var(--ink-60)]">
+          <span>LESS</span>
+          <div class="flex gap-1">
+            <div class="w-3 h-3 rounded-sm" style="background:rgba(32,184,197,0.08)"></div>
+            <div class="w-3 h-3 rounded-sm" style="background:rgba(32,184,197,0.25)"></div>
+            <div class="w-3 h-3 rounded-sm" style="background:rgba(32,184,197,0.5)"></div>
+            <div class="w-3 h-3 rounded-sm" style="background:rgba(32,184,197,0.75)"></div>
+            <div class="w-3 h-3 rounded-sm" style="background:#20B8C5"></div>
+          </div>
+          <span>MORE</span>
+        </div>
+      </div>
+
+      <!-- Time saved bars -->
+      <div class="lg:col-span-12 glass-strong rounded-3xl p-8">
+        <div class="flex items-start justify-between mb-8">
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)] mb-2">Hours reclaimed · weekly average per seat</div>
+            <div class="font-display text-3xl font-light tracking-tight">31.8 hours <span class="text-base text-[color:var(--ink-60)] font-mono">/ week</span></div>
+          </div>
+          <div class="hidden md:flex gap-6 text-right">
+            <div>
+              <div class="font-display text-2xl font-light" style="color:var(--teal)">$2,840</div>
+              <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">avg ROI / seat / mo</div>
+            </div>
+            <div>
+              <div class="font-display text-2xl font-light" style="color:var(--teal)">4.7×</div>
+              <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">faster decisions</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-4" id="barlist">
+          <!-- bars injected by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BENEFITS ============ -->
+<section class="relative py-32 px-6 md:px-12">
+  <div class="max-w-7xl mx-auto relative z-10">
+    <div class="mb-20 reveal">
+      <div class="section-label mb-6">
+        <span>03 · Organizational impact</span>
+      </div>
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+        <h2 class="font-display font-light tracking-[-0.03em] text-[clamp(2rem,5vw,4.5rem)] leading-[0.95] max-w-3xl">
+          What happens<br/>
+          <span class="font-display italic" style="color:var(--teal)">when answers</span> stop costing hours.
+        </h2>
+        <p class="text-[color:var(--ink-80)] max-w-md text-lg font-light">
+          Across every department, the same pattern emerges: research collapses from hours to minutes, manual lookup disappears, and decisions get faster because the evidence arrives with them.
+        </p>
+      </div>
+    </div>
+
+    <!-- ROI grid -->
+    <div class="grid md:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
+      <div class="glass rounded-2xl p-5 reveal">
+        <div class="font-display text-4xl font-light tracking-tight mb-1" data-count="73">0<span style="color:var(--teal)">%</span></div>
+        <div class="text-xs text-[color:var(--ink-60)] leading-snug">Reduction in research time per task</div>
+      </div>
+      <div class="glass rounded-2xl p-5 reveal" style="transition-delay:0.05s">
+        <div class="font-display text-4xl font-light tracking-tight mb-1" data-count="4.7">0<span style="color:var(--teal)">×</span></div>
+        <div class="text-xs text-[color:var(--ink-60)] leading-snug">Faster cross-functional decisions</div>
+      </div>
+      <div class="glass rounded-2xl p-5 reveal" style="transition-delay:0.1s">
+        <div class="font-display text-4xl font-light tracking-tight mb-1" data-count="89">0<span style="color:var(--teal)">%</span></div>
+        <div class="text-xs text-[color:var(--ink-60)] leading-snug">Less time copy-pasting between tools</div>
+      </div>
+      <div class="glass rounded-2xl p-5 reveal" style="transition-delay:0.15s">
+        <div class="font-display text-4xl font-light tracking-tight mb-1" data-count="3.1">0<span style="color:var(--teal)">×</span></div>
+        <div class="text-xs text-[color:var(--ink-60)] leading-snug">Faster report &amp; brief generation</div>
+      </div>
+      <div class="glass rounded-2xl p-5 reveal" style="transition-delay:0.2s">
+        <div class="font-display text-4xl font-light tracking-tight mb-1" data-count="96">0<span style="color:var(--teal)">%</span></div>
+        <div class="text-xs text-[color:var(--ink-60)] leading-snug">Of claims arrive source-cited</div>
+      </div>
+      <div class="glass rounded-2xl p-5 reveal" style="transition-delay:0.25s">
+        <div class="font-display text-4xl font-light tracking-tight mb-1" data-count="31.8">0<span style="color:var(--teal)">h</span></div>
+        <div class="text-xs text-[color:var(--ink-60)] leading-snug">Weekly hours returned to each seat</div>
+      </div>
+    </div>
+
+    <!-- Workflow before/after -->
+    <div class="grid lg:grid-cols-2 gap-4 reveal">
+      <div class="glass-strong rounded-3xl p-8 relative overflow-hidden">
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--rose)] mb-3 opacity-70">Without Perplexity</div>
+        <div class="font-display text-2xl font-light mb-6 opacity-70" style="color:var(--ink-80)">Research a competitor</div>
+        <ol class="space-y-3 font-mono text-xs text-[color:var(--ink-60)]">
+          <li class="flex gap-3"><span class="opacity-50">01</span><span>Open 14 browser tabs across LinkedIn, Crunchbase, G2, news sites…</span></li>
+          <li class="flex gap-3"><span class="opacity-50">02</span><span>Read, copy, paste into a Google Doc</span></li>
+          <li class="flex gap-3"><span class="opacity-50">03</span><span>Verify each claim by re-checking the source</span></li>
+          <li class="flex gap-3"><span class="opacity-50">04</span><span>Format into a deck for leadership</span></li>
+          <li class="flex gap-3"><span class="opacity-50">05</span><span>Share in Slack, answer 6 follow-up questions</span></li>
+        </ol>
+        <div class="mt-8 pt-6 border-t border-[color:var(--line)] flex justify-between">
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">Time</div>
+            <div class="font-display text-3xl font-light" style="color:var(--rose)">4h 20m</div>
+          </div>
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">Cost</div>
+            <div class="font-display text-3xl font-light" style="color:var(--rose)">~$340</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-strong rounded-3xl p-8 relative overflow-hidden teal-glow">
+        <div class="font-mono text-[10px] uppercase tracking-widest mb-3 flex items-center gap-2" style="color:var(--teal)">
+          <span class="pulse-dot" style="width:6px;height:6px"></span> With Perplexity
+        </div>
+        <div class="font-display text-2xl font-light mb-6">Research a competitor</div>
+        <ol class="space-y-3 font-mono text-xs">
+          <li class="flex gap-3" style="color:var(--ink-80)"><span style="color:var(--teal)">01</span><span>Type one prompt in Slack: <span class="text-white">"profile [competitor]"</span></span></li>
+          <li class="flex gap-3" style="color:var(--ink-80)"><span style="color:var(--teal)">02</span><span>Perplexity scans 200+ sources, cites every claim</span></li>
+          <li class="flex gap-3" style="color:var(--ink-80)"><span style="color:var(--teal)">03</span><span>Returns brief, table, chart, and deck — formatted, sourced</span></li>
+          <li class="flex gap-3" style="color:var(--ink-80)"><span style="color:var(--teal)">04</span><span>Drops files into Sheets and Drive automatically</span></li>
+          <li class="flex gap-3" style="color:var(--ink-80)"><span style="color:var(--teal)">05</span><span>Threads into Slack for the team to drill in</span></li>
+        </ol>
+        <div class="mt-8 pt-6 border-t border-[color:var(--line)] flex justify-between">
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">Time</div>
+            <div class="font-display text-3xl font-light" style="color:var(--teal)">6m 40s</div>
+          </div>
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">Cost</div>
+            <div class="font-display text-3xl font-light" style="color:var(--teal)">~$0.40</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DEPARTMENTS ============ -->
+<section id="departments" class="relative py-32 px-6 md:px-12">
+  <div class="max-w-7xl mx-auto relative z-10">
+    <div class="mb-20 reveal text-center">
+      <div class="section-label mb-6 mx-auto">
+        <span>04 · Department playbooks</span>
+      </div>
+      <h2 class="font-display font-light tracking-[-0.03em] text-[clamp(2rem,5vw,4.5rem)] leading-[0.95] max-w-4xl mx-auto">
+        Every team gets<br/>
+        <span class="font-display italic" style="color:var(--teal)">their own</span> intelligence layer.
+      </h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+      <!-- Marketing -->
+      <div class="glass rounded-3xl p-7 lift reveal">
+        <div class="flex items-center justify-between mb-5">
+          <div class="font-mono text-[10px] tracking-widest text-[color:var(--ink-60)] uppercase">DEPT_01</div>
+          <div class="font-display text-2xl font-light" style="color:var(--teal)">9.6</div>
+        </div>
+        <h3 class="font-display text-3xl font-light mb-1 tracking-tight">Marketing</h3>
+        <div class="font-mono text-[10px] text-[color:var(--ink-60)] uppercase tracking-wider mb-5">Content · campaigns · positioning</div>
+        <div class="space-y-2.5 text-sm text-[color:var(--ink-80)] mb-5">
+          <div class="flex gap-2"><span style="color:var(--teal)">→</span> Generate audience research with cited sources</div>
+          <div class="flex gap-2"><span style="color:var(--teal)">→</span> Score competitor messaging in minutes</div>
+          <div class="flex gap-2"><span style="color:var(--teal)">→</span> Draft briefs that already contain the evidence</div>
+        </div>
+        <div class="pt-4 border-t border-[color:var(--line)] flex justify-between font-mono text-[10px]">
+          <span class="text-[color:var(--ink-60)]">EFFICIENCY GAIN</span>
+          <span style="color:var(--teal)">+58%</span>
+        </div>
+      </div>
+
+      <!-- Sales -->
+      <div class="glass rounded-3xl p-7 lift reveal" style="transition-delay:0.06s">
+        <div class="flex items-center justify-between mb-5">
+          <div class="font-mono text-[10px] tracking-widest text-[color:var(--ink-60)] uppercase">DEPT_02</div>
+          <div class="font-display text-2xl font-light" style="color:var(--teal)">9.8</div>
+        </div>
+        <h3 class="font-display text-3xl font-light mb-1 tracking-tight">Sales</h3>
+        <div class="font-mono text-[10px] text-[color:var(--ink-60)] uppercase tracking-wider mb-5">Outbound · prospecting · enablement</div>
+        <div class="space-y-2.5 text-sm text-[color:var(--ink-80)] mb-5">
+          <div class="flex gap-2"><span style="color:var(--teal)">→</span> Profile prospects with full LinkedIn + web context</div>
+          <div class="flex gap-2"><span style="color:var(--teal)">→</span> Auto-draft personalised outreach with proof points</div>
+          <div class="flex gap-2"><span style="color:var(--teal)">→</span> Surface account triggers from live news feeds</div>
+        </div>
+        <div class="pt-4 border-t border-[color:var(--line)] flex justify-between font-mono text-[10px]">
+          <span class="text-[color:var(--ink-60)]">EFFICIENCY GAIN</span>
+          <span style="color:var(--teal)">+71%</span>
+        </div>
+      </div>
+
+      <!-- Operations -->
+      <div class="glass rounded-3xl p-7 lift reveal" style="transition-delay:0.12s">
+        <div class="flex items-center justify-between mb-5">
+          <div class="font-mono text-[10px] tracking-widest text-[color:var(--ink-60)] uppercase">DEPT_03</div>
+          <div class="font-display text-2xl font-light" style="color:var(--teal)">9.5</div>
+        </div>
+        <h3 class="font-display text-3xl font-light mb-1 tracking-tight">Operations</h3>
+        <div class="font-mono text-[10px] text-[color:var(--ink-60)] uppercase tracking-wider mb-5">Processes · vendors · compliance</div>
+        <div class="space-y-2.5 text-sm text-[color:var(--ink-80)] mb-5">
+          <div class="flex gap-2"><span style="color:var(--teal)">→</span> Vet vendors against rating, news, and filing databases</div>
+          <div class="flex gap-2"><span style="color:var(--teal)">→</span> Monitor SLA changes and policy updates live</div>
+          <div class="flex gap-2"><span style="color:var(--teal)">→</span> Convert contracts into clean structured summaries</div>
+        </div>
+        <div class="pt-4 border-t border-[color:var(--line)] flex justify-between font-mono text-[10px]">
+          <span class="text-[color:var(--ink-60)]">EFFICIENCY GAIN</span>
+          <span style="color:var(--teal)">+54%</span>
+        </div>
+      </div>
+
+      <!-- Research -->
+      <div class="glass rounded-3xl p-7 lift reveal">
+        <div class="flex items-center justify-between mb-5">
+          <div class="font-mono text-[10px] tracking-widest text-[color:var(--ink-60)] uppercase">DEPT_04</div>
+          <div class="font-display text-2xl font-light" style="color:var(--teal)">9.9</div>
+        </div>
+        <h3 class="font-display text-3xl font-light mb-1 tracking-tight">Research</h3>
+        <div class="font-mono text-[10px] text-[color:var(--ink-60)] uppercase tracking-wider mb-5">Insights · markets · papers</div>
+        <div class="space-y-2.5 text-sm text-[color:var(--ink-80)] mb-5">
+          <div class="flex gap-2"><span style="color:var(--teal)">→</span> Synthesize hundreds of sources into one brief</div>
+          <div class="flex gap-2"><span style="color:var(--teal)">→</span> Cite every finding with primary-source links</div>
+          <div class="flex gap-2"><span style="color:var(--teal)">→</span> Re-run any study against the latest data on demand</div>
+        </div>
+        <div class="pt-4 border-t border-[color:var(--line)] flex justify-between font-mono text-[10px]">
+          <span class="text-[color:var(--ink-60)]">EFFICIENCY GAIN</span>
+          <span style="color:var(--teal)">+81%</span>
+        </div>
+      </div>
+
+      <!-- Executives -->
+      <div class="glass rounded-3xl p-7 lift reveal" style="transition-delay:0.06s">
+        <div class="flex items-center justify-between mb-5">
+          <div class="font-mono text-[10px] tracking-widest text-[color:var(--ink-60)] uppercase">DEPT_05</div>
+          <div class="font-display text-2xl font-light" style="color:var(--teal)">9.7</div>
+        </div>
+        <h3 class="font-display text-3xl font-light mb-1 tracking-tight">Executive</h3>
+        <div class="font-mono text-[10px] text-[color:var(--ink-60)] uppercase tracking-wider mb-5">Strategy · board · decisions</div>
+        <div class="space-y-2.5 text-sm text-[color:var(--ink-80)] mb-5">
+          <div class="flex gap-2"><span style="color:var(--teal)">→</span> Daily briefings drafted at 7:00 AM, every morning</div>
+          <div class="flex gap-2"><span style="color:var(--teal)">→</span> Pressure-test memos against live market data</div>
+          <div class="flex gap-2"><span style="color:var(--teal)">→</span> Surface what changed across the org overnight</div>
+        </div>
+        <div class="pt-4 border-t border-[color:var(--line)] flex justify-between font-mono text-[10px]">
+          <span class="text-[color:var(--ink-60)]">EFFICIENCY GAIN</span>
+          <span style="color:var(--teal)">+66%</span>
+        </div>
+      </div>
+
+      <!-- Analysts -->
+      <div class="glass rounded-3xl p-7 lift reveal" style="transition-delay:0.12s">
+        <div class="flex items-center justify-between mb-5">
+          <div class="font-mono text-[10px] tracking-widest text-[color:var(--ink-60)] uppercase">DEPT_06</div>
+          <div class="font-display text-2xl font-light" style="color:var(--teal)">9.8</div>
+        </div>
+        <h3 class="font-display text-3xl font-light mb-1 tracking-tight">Analysts</h3>
+        <div class="font-mono text-[10px] text-[color:var(--ink-60)] uppercase tracking-wider mb-5">Finance · data · BI</div>
+        <div class="space-y-2.5 text-sm text-[color:var(--ink-80)] mb-5">
+          <div class="flex gap-2"><span style="color:var(--teal)">→</span> Pull SEC filings, fact set, earnings without API setup</div>
+          <div class="flex gap-2"><span style="color:var(--teal)">→</span> Build live dashboards from plain-language prompts</div>
+          <div class="flex gap-2"><span style="color:var(--teal)">→</span> Clean and normalise messy data in one prompt</div>
+        </div>
+        <div class="pt-4 border-t border-[color:var(--line)] flex justify-between font-mono text-[10px]">
+          <span class="text-[color:var(--ink-60)]">EFFICIENCY GAIN</span>
+          <span style="color:var(--teal)">+74%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INTELLIGENCE / DATA ANALYTICS ============ -->
+<section id="intelligence" class="relative py-32 px-6 md:px-12">
+  <div class="max-w-7xl mx-auto relative z-10">
+    <div class="mb-20 reveal">
+      <div class="section-label mb-6">
+        <span>05 · Data intelligence</span>
+      </div>
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+        <h2 class="font-display font-light tracking-[-0.03em] text-[clamp(2rem,5vw,4.5rem)] leading-[0.95] max-w-3xl">
+          A research pipeline<br/>
+          <span class="font-display italic" style="color:var(--teal)">that thinks</span> in chains.
+        </h2>
+        <p class="text-[color:var(--ink-80)] max-w-md text-lg font-light">
+          One prompt spins up specialised agents — research, code, synthesis, visualisation — running in parallel and feeding each other. Ten minutes later, you have the deliverable a team would have spent a day on.
+        </p>
+      </div>
+    </div>
+
+    <!-- Pipeline visualization -->
+    <div class="glass-strong rounded-3xl p-8 md:p-12 mb-4 reveal overflow-hidden relative">
+      <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)] mb-8">Live pipeline · multi-agent orchestration</div>
+
+      <div class="grid md:grid-cols-5 gap-6 relative">
+        <!-- connecting lines (SVG behind) -->
+        <svg class="absolute inset-0 w-full h-full pointer-events-none hidden md:block" viewBox="0 0 1000 200" preserveAspectRatio="none">
+          <line x1="120" y1="100" x2="220" y2="100" class="node-line node-pulse"/>
+          <line x1="320" y1="100" x2="420" y2="100" class="node-line node-pulse" style="animation-delay:0.3s"/>
+          <line x1="520" y1="100" x2="620" y2="100" class="node-line node-pulse" style="animation-delay:0.6s"/>
+          <line x1="720" y1="100" x2="820" y2="100" class="node-line node-pulse" style="animation-delay:0.9s"/>
+        </svg>
+
+        <div class="text-center relative z-10">
+          <div class="w-16 h-16 mx-auto rounded-2xl glass flex items-center justify-center mb-3" style="border-color:rgba(32,184,197,0.4)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#20B8C5" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          </div>
+          <div class="font-display text-sm font-medium">Research</div>
+          <div class="font-mono text-[9px] text-[color:var(--ink-60)] uppercase mt-1">1,204 sources</div>
+        </div>
+        <div class="text-center relative z-10">
+          <div class="w-16 h-16 mx-auto rounded-2xl glass flex items-center justify-center mb-3" style="border-color:rgba(32,184,197,0.4)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#20B8C5" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 4 4 5-5"/></svg>
+          </div>
+          <div class="font-display text-sm font-medium">Analyze</div>
+          <div class="font-mono text-[9px] text-[color:var(--ink-60)] uppercase mt-1">code · stats</div>
+        </div>
+        <div class="text-center relative z-10">
+          <div class="w-16 h-16 mx-auto rounded-2xl glass flex items-center justify-center mb-3" style="border-color:rgba(32,184,197,0.4)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#20B8C5" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg>
+          </div>
+          <div class="font-display text-sm font-medium">Synthesize</div>
+          <div class="font-mono text-[9px] text-[color:var(--ink-60)] uppercase mt-1">narrative · brief</div>
+        </div>
+        <div class="text-center relative z-10">
+          <div class="w-16 h-16 mx-auto rounded-2xl glass flex items-center justify-center mb-3" style="border-color:rgba(32,184,197,0.4)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#20B8C5" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          </div>
+          <div class="font-display text-sm font-medium">Visualize</div>
+          <div class="font-mono text-[9px] text-[color:var(--ink-60)] uppercase mt-1">charts · dashboards</div>
+        </div>
+        <div class="text-center relative z-10">
+          <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-3 teal-glow" style="background:linear-gradient(135deg,#20B8C5,#0B6E78)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M5 12h14m-7-7l7 7-7 7"/></svg>
+          </div>
+          <div class="font-display text-sm font-medium">Deliver</div>
+          <div class="font-mono text-[9px] text-[color:var(--ink-60)] uppercase mt-1">Slack · Drive · email</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 mt-12 pt-8 border-t border-[color:var(--line)] gap-4">
+        <div>
+          <div class="font-mono text-[10px] text-[color:var(--ink-60)] uppercase tracking-widest">Total runtime</div>
+          <div class="font-display text-2xl font-light mt-1">10m 14s</div>
+        </div>
+        <div>
+          <div class="font-mono text-[10px] text-[color:var(--ink-60)] uppercase tracking-widest">Deliverables</div>
+          <div class="font-display text-2xl font-light mt-1">5 files</div>
+        </div>
+        <div>
+          <div class="font-mono text-[10px] text-[color:var(--ink-60)] uppercase tracking-widest">Citations</div>
+          <div class="font-display text-2xl font-light mt-1" style="color:var(--teal)">1,204</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Insight cards -->
+    <div class="grid md:grid-cols-3 gap-4">
+      <div class="glass rounded-3xl p-7 lift reveal">
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-4">Insight · trend</div>
+        <div class="font-display text-xl font-light leading-snug mb-5">
+          "Healthcare AI mentions in earnings calls grew <span style="color:var(--teal)">+847%</span> YoY across the S&amp;P 500."
+        </div>
+        <svg viewBox="0 0 200 60" class="w-full h-12">
+          <path d="M0,50 L20,48 L40,45 L60,42 L80,38 L100,30 L120,25 L140,18 L160,12 L180,8 L200,5" fill="none" stroke="#20B8C5" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div class="font-mono text-[9px] text-[color:var(--ink-60)] mt-3">Sourced · 384 earnings transcripts</div>
+      </div>
+
+      <div class="glass rounded-3xl p-7 lift reveal" style="transition-delay:0.08s">
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-4">Insight · competitor</div>
+        <div class="font-display text-xl font-light leading-snug mb-5">
+          "Three competitors shipped pricing changes in the last 48 hours. Average move: <span style="color:var(--teal)">−12%</span>."
+        </div>
+        <div class="grid grid-cols-3 gap-2 h-12">
+          <div class="rounded bg-white/5 flex items-end p-1.5"><div class="w-full rounded-sm" style="background:linear-gradient(180deg,#20B8C5,#0B6E78);height:60%"></div></div>
+          <div class="rounded bg-white/5 flex items-end p-1.5"><div class="w-full rounded-sm" style="background:linear-gradient(180deg,#20B8C5,#0B6E78);height:85%"></div></div>
+          <div class="rounded bg-white/5 flex items-end p-1.5"><div class="w-full rounded-sm" style="background:linear-gradient(180deg,#20B8C5,#0B6E78);height:45%"></div></div>
+        </div>
+        <div class="font-mono text-[9px] text-[color:var(--ink-60)] mt-3">Sourced · live pricing pages</div>
+      </div>
+
+      <div class="glass rounded-3xl p-7 lift reveal" style="transition-delay:0.16s">
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-4">Insight · signal</div>
+        <div class="font-display text-xl font-light leading-snug mb-5">
+          "<span style="color:var(--teal)">47 of your target accounts</span> hired a new VP of Engineering this quarter."
+        </div>
+        <div class="flex flex-wrap gap-1.5 mt-2">
+          <div class="px-2 py-1 rounded-md bg-white/5 font-mono text-[10px]">+12 fintech</div>
+          <div class="px-2 py-1 rounded-md bg-white/5 font-mono text-[10px]">+9 SaaS</div>
+          <div class="px-2 py-1 rounded-md bg-white/5 font-mono text-[10px]">+8 health</div>
+          <div class="px-2 py-1 rounded-md bg-white/5 font-mono text-[10px]">+18 other</div>
+        </div>
+        <div class="font-mono text-[9px] text-[color:var(--ink-60)] mt-4">Sourced · LinkedIn · press releases</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CLOSING : RESEARCH SUMMARY ============ -->
+<section class="relative py-32 px-6 md:px-12">
+  <div class="max-w-6xl mx-auto relative z-10">
+    <div class="glass-strong rounded-[2rem] md:rounded-[3rem] p-10 md:p-20 relative overflow-hidden teal-glow reveal">
+      <!-- ambient orbs -->
+      <div class="orb" style="width:300px;height:300px;background:#20B8C5;top:-100px;left:-50px;opacity:0.4;"></div>
+      <div class="orb" style="width:280px;height:280px;background:#E8C988;bottom:-100px;right:-50px;opacity:0.25;animation-delay:-8s;"></div>
+
+      <div class="relative z-10">
+        <div class="section-label mb-8">
+          <span class="pulse-dot"></span>
+          <span>Research notes · key takeaways</span>
+        </div>
+
+        <h2 class="font-display font-light tracking-[-0.04em] text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.95] mb-8 max-w-4xl">
+          The workflow shift,<br/>
+          <span class="font-display italic" style="color:var(--teal)">in one paragraph.</span>
+        </h2>
+
+        <p class="text-lg md:text-xl text-[color:var(--ink-80)] max-w-3xl mb-14 font-light leading-relaxed">
+          Perplexity replaces the friction layer between a question and an answer. Inside Slack, it removes tab-switching. Inside Sheets, it removes manual lookup. Across research, it removes the cost of verifying sources. The result, observed across every department: shorter cycles, cited reasoning, and decisions that arrive with their evidence attached.
+        </p>
+
+        <div class="grid md:grid-cols-3 gap-4 mb-14">
+          <div class="glass rounded-2xl p-6">
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-3">Observation 01</div>
+            <div class="font-display text-xl font-light leading-snug mb-2">Research collapses from hours to minutes.</div>
+            <div class="text-xs text-[color:var(--ink-60)] leading-relaxed">A competitor brief that used to take a half-day now runs in roughly 7 minutes, with every claim cited to its primary source.</div>
+          </div>
+          <div class="glass rounded-2xl p-6">
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-3">Observation 02</div>
+            <div class="font-display text-xl font-light leading-snug mb-2">Context switching becomes optional.</div>
+            <div class="text-xs text-[color:var(--ink-60)] leading-relaxed">The Slack and Sheets integrations keep the workflow in the tool the work already lives in. No new tab. No copy-paste tax.</div>
+          </div>
+          <div class="glass rounded-2xl p-6">
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-3">Observation 03</div>
+            <div class="font-display text-xl font-light leading-snug mb-2">Evidence travels with the answer.</div>
+            <div class="text-xs text-[color:var(--ink-60)] leading-relaxed">Every output ships with citations. Decisions get faster because the audit trail is already there when leadership asks.</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 pt-12 border-t border-[color:var(--line)]">
+          <div>
+            <div class="font-display text-2xl font-light" style="color:var(--teal)">SOC 2 II</div>
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)] mt-1">Type II certified</div>
+          </div>
+          <div>
+            <div class="font-display text-2xl font-light" style="color:var(--teal)">GDPR</div>
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)] mt-1">Compliant by design</div>
+          </div>
+          <div>
+            <div class="font-display text-2xl font-light" style="color:var(--teal)">ZDR</div>
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)] mt-1">Zero data retention</div>
+          </div>
+          <div>
+            <div class="font-display text-2xl font-light" style="color:var(--teal)">24 / 7</div>
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)] mt-1">Always-on agents</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-col md:flex-row justify-between items-center gap-4 text-[color:var(--ink-60)] font-mono text-xs">
+      <div>Perplexity · Workplace Intelligence · Research notes · 2026</div>
+      <div class="flex gap-6">
+        <a href="#integrations" class="hover:text-white transition">Integrations</a>
+        <a href="#performance" class="hover:text-white transition">Performance</a>
+        <a href="#departments" class="hover:text-white transition">Departments</a>
+        <a href="#intelligence" class="hover:text-white transition">Pipeline</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* ===== Stars ===== */
+  (function () {
+    const c = document.getElementById('stars');
+    if (!c) return;
+    for (let i = 0; i < 60; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.top = Math.random() * 100 + '%';
+      s.style.animationDelay = (Math.random() * 4) + 's';
+      s.style.opacity = Math.random() * 0.6 + 0.2;
+      c.appendChild(s);
+    }
+  })();
+
+  /* ===== Heatmap ===== */
+  (function () {
+    const wrap = document.getElementById('heatmap');
+    if (!wrap) return;
+    // 12 cols × 7 rows
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 12; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'heat-cell rounded-sm';
+        cell.style.aspectRatio = '1';
+        const intensity = Math.random();
+        let bg;
+        if (intensity < 0.15) bg = 'rgba(32,184,197,0.05)';
+        else if (intensity < 0.4) bg = 'rgba(32,184,197,0.18)';
+        else if (intensity < 0.65) bg = 'rgba(32,184,197,0.4)';
+        else if (intensity < 0.85) bg = 'rgba(32,184,197,0.7)';
+        else bg = '#20B8C5';
+        cell.style.background = bg;
+        cell.style.opacity = '0';
+        cell.style.transitionDelay = ((r * 12 + c) * 6) + 'ms';
+        wrap.appendChild(cell);
+      }
+    }
+    // animate in
+    setTimeout(() => {
+      wrap.querySelectorAll('.heat-cell').forEach(el => el.style.opacity = '1');
+    }, 200);
+  })();
+
+  /* ===== Bar list ===== */
+  (function () {
+    const bars = [
+      { label: 'Research & web synthesis', value: 9.4, hours: '9.4h', team: 'all' },
+      { label: 'Lead enrichment (LinkedIn / CRM)', value: 8.1, hours: '8.1h', team: 'sales' },
+      { label: 'Report &amp; brief drafting', value: 6.6, hours: '6.6h', team: 'marketing · exec' },
+      { label: 'Data cleanup &amp; analysis', value: 4.2, hours: '4.2h', team: 'analyst · ops' },
+      { label: 'Sprint &amp; status updates', value: 3.5, hours: '3.5h', team: 'pm · eng' },
+    ];
+    const wrap = document.getElementById('barlist');
+    const max = 10;
+    bars.forEach((b, i) => {
+      const row = document.createElement('div');
+      const pct = (b.value / max) * 100;
+      row.innerHTML = `
+        <div class="flex items-center justify-between mb-1.5 text-xs">
+          <div class="flex gap-3 items-center">
+            <span class="font-mono text-[10px] text-[color:var(--ink-60)]">0${i + 1}</span>
+            <span class="text-white">${b.label}</span>
+            <span class="font-mono text-[10px] text-[color:var(--ink-60)] hidden md:inline">· ${b.team}</span>
+          </div>
+          <span class="font-mono" style="color:var(--teal)">${b.hours} / wk</span>
+        </div>
+        <div class="h-2 rounded-full bg-white/5 overflow-hidden">
+          <div class="h-full rounded-full bar-fill" style="--scale:${pct / 100};background:linear-gradient(90deg,#20B8C5,#67E8D7);transition-delay:${i * 0.12}s"></div>
+        </div>
+      `;
+      wrap.appendChild(row);
+    });
+  })();
+
+  /* ===== Counter animation ===== */
+  function animateCounter(el) {
+    const target = parseFloat(el.dataset.count);
+    const isDecimal = target % 1 !== 0;
+    const duration = 1800;
+    const start = performance.now();
+    const tailHTML = el.querySelector('span') ? el.querySelector('span').outerHTML : '';
+    function step(now) {
+      const t = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const val = target * eased;
+      const display = isDecimal ? val.toFixed(1) : Math.floor(val);
+      el.innerHTML = display + tailHTML;
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ===== Intersection observer ===== */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        // counters
+        e.target.querySelectorAll('[data-count]').forEach(el => {
+          if (!el.dataset.done) {
+            el.dataset.done = '1';
+            animateCounter(el);
+          }
+        });
+        // radial
+        if (e.target.classList.contains('radial-card')) {
+          const score = parseInt(e.target.dataset.score);
+          const offset = 565.48 - (565.48 * score / 100);
+          const fill = e.target.querySelector('.radial-fill');
+          fill.style.setProperty('--offset', offset);
+          setTimeout(() => fill.classList.add('in'), 100);
+        }
+        // sparkline
+        if (e.target.id === 'spark') e.target.classList.add('in');
+        // bars (children)
+        e.target.querySelectorAll('.bar-fill').forEach(b => b.classList.add('in'));
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.reveal, .radial-card, #spark').forEach(el => io.observe(el));
+
+  // Animate hero bars immediately
+  setTimeout(() => {
+    document.querySelectorAll('section:first-of-type .bar-fill').forEach(b => b.classList.add('in'));
+  }, 600);
+</script>
+
+<!-- ============ WORKFLOW PANELS ============ -->
+<div class="panel-overlay" id="panel-overlay"></div>
+
+<!-- SLACK PANEL -->
+<aside class="panel-drawer" id="panel-slack" aria-hidden="true">
+  <div class="panel-close">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:#4A154B">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></svg>
+      </div>
+      <div>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">Workflow · 01</div>
+        <div class="font-display text-lg font-medium">Slack</div>
+      </div>
+    </div>
+    <button class="panel-close-btn" aria-label="Close panel">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="px-7 md:px-12 py-10">
+
+    <!-- Hero -->
+    <div class="mb-12">
+      <div class="section-label mb-6">
+        <span class="pulse-dot"></span>
+        <span>Native integration · @perplexity</span>
+      </div>
+      <h2 class="font-display font-light tracking-[-0.03em] text-4xl md:text-5xl leading-[1.0] mb-5">
+        Using Perplexity<br/>
+        <span class="font-display italic" style="color:var(--teal)">directly inside</span> Slack.
+      </h2>
+      <p class="text-[color:var(--ink-80)] text-base md:text-lg font-light leading-relaxed max-w-2xl">
+        Once the integration is added to your workspace, Perplexity behaves like a teammate. Mention <span class="font-mono text-[color:var(--teal)]">@Perplexity</span> in any channel, thread, or DM — get cited research, summaries, and analysis without ever leaving the conversation.
+      </p>
+    </div>
+
+    <!-- Slack mock preview -->
+    <div class="slack-mock mb-12">
+      <div class="slack-header">
+        <div class="flex gap-1.5">
+          <div class="w-2.5 h-2.5 rounded-full bg-red-400"></div>
+          <div class="w-2.5 h-2.5 rounded-full bg-yellow-400"></div>
+          <div class="w-2.5 h-2.5 rounded-full bg-green-400"></div>
+        </div>
+        <div class="text-xs text-white/60 font-mono ml-3"># product-strategy</div>
+        <div class="ml-auto text-[10px] text-white/40 font-mono">3 members</div>
+      </div>
+
+      <div class="slack-msg">
+        <div class="slack-avatar" style="background:#E8C988;color:#0F1014">Y</div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-baseline gap-2 mb-0.5">
+            <span class="text-sm font-semibold text-white">You</span>
+            <span class="text-[10px] text-white/40 font-mono">10:42 AM</span>
+          </div>
+          <div class="text-sm text-white/85"><span class="text-[color:var(--teal)] font-medium">@Perplexity</span> summarize this thread and give me the top 3 customer concerns with sources</div>
+        </div>
+      </div>
+
+      <div class="slack-msg" style="background:rgba(32,184,197,0.04)">
+        <div class="slack-avatar" style="background:linear-gradient(135deg,#20B8C5,#0B6E78)">P</div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-baseline gap-2 mb-1">
+            <span class="text-sm font-semibold" style="color:var(--teal)">Perplexity</span>
+            <span class="tab-pill" style="font-size:9px;padding:2px 8px">APP</span>
+            <span class="text-[10px] text-white/40 font-mono">10:42 AM</span>
+          </div>
+          <div class="text-sm text-white/85 leading-relaxed mb-3">Summarised <span class="text-white">28 messages</span> across this thread. Three customer concerns surface repeatedly:</div>
+          <ol class="space-y-1.5 text-sm text-white/80 mb-3 pl-4">
+            <li><span style="color:var(--teal)">1.</span> Onboarding friction in the first 7 days <span class="text-[10px] text-white/40 font-mono">[12 mentions]</span></li>
+            <li><span style="color:var(--teal)">2.</span> Pricing clarity on the Pro tier <span class="text-[10px] text-white/40 font-mono">[9 mentions]</span></li>
+            <li><span style="color:var(--teal)">3.</span> Mobile parity vs. desktop <span class="text-[10px] text-white/40 font-mono">[7 mentions]</span></li>
+          </ol>
+          <div class="flex flex-wrap gap-1.5">
+            <div class="tab-pill" style="font-size:9px;padding:3px 8px">Sources · 28</div>
+            <div class="tab-pill" style="font-size:9px;padding:3px 8px">Confidence · 97%</div>
+            <div class="tab-pill" style="font-size:9px;padding:3px 8px">Runtime · 4.1s</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slack-msg" style="opacity:0.7">
+        <div class="slack-avatar" style="background:linear-gradient(135deg,#20B8C5,#0B6E78)">P</div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-baseline gap-2 mb-1">
+            <span class="text-sm font-semibold" style="color:var(--teal)">Perplexity</span>
+            <span class="text-[10px] text-white/40 font-mono">typing</span>
+          </div>
+          <div class="typing-dots"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Setup steps -->
+    <div class="mb-12">
+      <div class="flex items-baseline justify-between mb-7">
+        <h3 class="font-display text-2xl font-light">Setup · seven steps</h3>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">~4 minutes · one-time</div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="relative pl-12 panel-step" style="transition-delay:0.05s">
+          <div class="step-num absolute left-0 top-0">01</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Open Slack &amp; pick a workspace</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Sign in as a workspace member with permission to add apps. If you're not an admin, you may need approval — most workspaces allow standard members to install pre-approved apps.</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.1s">
+          <div class="step-num absolute left-0 top-0">02</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Install the Perplexity Slack app</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Go to your Perplexity account settings → Connectors → Slack → click <span class="text-white font-mono">Add to Slack</span>. Alternatively, search "Perplexity" in the Slack App Directory.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">slack.com/apps · search "Perplexity"</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.15s">
+          <div class="step-num absolute left-0 top-0">03</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Authorize workspace access</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Slack will show the requested scopes — read channels you invite it to, post messages, respond to mentions. Review and click <span class="text-white font-mono">Allow</span>. No access to private DMs is granted unless you explicitly invite it.</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.2s">
+          <div class="step-num absolute left-0 top-0">04</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Link your Perplexity account</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">After authorising, you'll be redirected to sign in to Perplexity. This pairs your Slack identity with your Perplexity workspace so usage, quotas, and permissions stay consistent.</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.25s">
+          <div class="step-num absolute left-0 top-0">05</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Invite @Perplexity to channels</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">In any channel, type <span class="font-mono text-white bg-white/5 px-1.5 py-0.5 rounded">/invite @Perplexity</span>. Repeat for every channel where you want it to listen — it never auto-joins.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">/invite @Perplexity</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.3s">
+          <div class="step-num absolute left-0 top-0">06</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Use @Perplexity inside any message</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Mention <span class="font-mono text-[color:var(--teal)]">@Perplexity</span> at the start of a message followed by your prompt. It works in channels, threads, and DMs. Threaded mentions inherit the thread context automatically.</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.35s">
+          <div class="step-num absolute left-0 top-0">07</div>
+          <div class="font-display text-lg font-medium mb-1">Receive cited answers in seconds</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Responses arrive in the same thread, complete with source links and confidence scores. The full team sees the answer — no copy-paste, no context loss, no second source of truth.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Example prompts -->
+    <div class="mb-12">
+      <div class="flex items-baseline justify-between mb-5">
+        <h3 class="font-display text-2xl font-light">Example prompts</h3>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">type any of these</div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-2">
+        <div class="prompt-chip"><span class="at">@Perplexity</span>summarize this thread into 3 bullets</div>
+        <div class="prompt-chip"><span class="at">@Perplexity</span>analyze the CSV I uploaded above</div>
+        <div class="prompt-chip"><span class="at">@Perplexity</span>create a meeting summary from this thread</div>
+        <div class="prompt-chip"><span class="at">@Perplexity</span>research [competitor] · pricing &amp; positioning</div>
+        <div class="prompt-chip"><span class="at">@Perplexity</span>what changed in #release-notes last week?</div>
+        <div class="prompt-chip"><span class="at">@Perplexity</span>draft a status update from this sprint thread</div>
+        <div class="prompt-chip"><span class="at">@Perplexity</span>find news on [account] from the last 7 days</div>
+        <div class="prompt-chip"><span class="at">@Perplexity</span>turn the decisions above into action items</div>
+      </div>
+    </div>
+
+    <!-- What it returns -->
+    <div class="mb-8">
+      <h3 class="font-display text-2xl font-light mb-5">What you get back</h3>
+      <div class="grid md:grid-cols-3 gap-3">
+        <div class="glass rounded-2xl p-5">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-3">Output 01</div>
+          <div class="font-display text-base font-medium mb-1">Cited summary</div>
+          <div class="text-xs text-[color:var(--ink-60)] leading-relaxed">Every claim links back to a source — Slack message, web page, doc, or file.</div>
+        </div>
+        <div class="glass rounded-2xl p-5">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-3">Output 02</div>
+          <div class="font-display text-base font-medium mb-1">Thread-aware context</div>
+          <div class="text-xs text-[color:var(--ink-60)] leading-relaxed">Replies in a thread automatically inherit the full thread as context. No re-explaining.</div>
+        </div>
+        <div class="glass rounded-2xl p-5">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-3">Output 03</div>
+          <div class="font-display text-base font-medium mb-1">Structured artefacts</div>
+          <div class="text-xs text-[color:var(--ink-60)] leading-relaxed">Ask for a table, list, or doc — get formatted output that's ready to paste into Notion or Sheets.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Organizational automation playbook -->
+    <div class="mb-12">
+      <div class="flex items-baseline justify-between mb-5">
+        <h3 class="font-display text-2xl font-light">Automation playbook for your org</h3>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">recurring · scheduled · hands-off</div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="relative pl-12 panel-step" style="transition-delay:0.05s">
+          <div class="step-num absolute left-0 top-0">A1</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Daily standup digest</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Schedule a 9:00 AM job that scans yesterday's traffic in your daily-progress channels, pulls the top decisions, blockers, and shipped items, and posts a one-screen brief — so leadership reads one message instead of scrolling 200.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">@Perplexity · daily 09:00 · digest #seo-daily, #perf, #traffic</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.1s">
+          <div class="step-num absolute left-0 top-0">A2</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Inbound reply triage</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Forward outbound replies into a Slack channel — Perplexity tags each one by service line (QA, DEVTEST, Gaming, AI, Dev), sentiment, and intent, then pings the right account owner. Cuts manual triage to zero.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">@Perplexity · classify reply · tag service-line · @-owner</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.15s">
+          <div class="step-num absolute left-0 top-0">A3</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Website alert routing</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">When a website-alerts channel fires, Perplexity reads the alert, cross-checks against recent deploys, drafts a probable-cause hypothesis, and pings the on-call. Mean time to first-response drops from minutes to seconds.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">@Perplexity · on alert · diagnose · suggest fix · notify on-call</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.2s">
+          <div class="step-num absolute left-0 top-0">A4</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Competitor news watch</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Daily scan of competitor sites, news, and LinkedIn for pricing moves, leadership changes, and product launches. Anything material gets summarised and posted to #market-intel with citations.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">@Perplexity · monitor [list] · daily · post if signal &gt; threshold</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.25s">
+          <div class="step-num absolute left-0 top-0">A5</div>
+          <div class="font-display text-lg font-medium mb-1">Weekly recap to leadership</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Friday 5:00 PM — Perplexity drafts a one-page recap pulling from every project channel: shipped, in flight, blocked, and "things leadership should know". Saves the team an hour of weekly write-ups.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">@Perplexity · weekly · recap all channels · DM founder</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="glass rounded-2xl p-6 border-l-2" style="border-left-color:var(--teal)">
+      <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-3">Notes for your meeting</div>
+      <ul class="space-y-2 text-sm text-[color:var(--ink-80)] leading-relaxed">
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>The bot only listens in channels you invite it to — no silent monitoring.</li>
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Usage rolls up to the same Perplexity seat, so credits are tracked centrally.</li>
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Admins can scope permissions per channel through the Slack App Directory settings.</li>
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Removing the integration is a single click — all history stays in your Slack workspace.</li>
+      </ul>
+    </div>
+  </div>
+</aside>
+
+<!-- SHEETS PANEL -->
+<aside class="panel-drawer" id="panel-sheets" aria-hidden="true">
+  <div class="panel-close">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:#0F9D58">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm0 4h-6V5h6v2zM5 5h6v6H5V5zm0 8h6v6H5v-6zm14 6h-6v-6h6v6z"/></svg>
+      </div>
+      <div>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">Workflow · 02</div>
+        <div class="font-display text-lg font-medium">Google Sheets</div>
+      </div>
+    </div>
+    <button class="panel-close-btn" aria-label="Close panel">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="px-7 md:px-12 py-10">
+
+    <!-- Hero -->
+    <div class="mb-12">
+      <div class="section-label mb-6">
+        <span class="pulse-dot"></span>
+        <span>Spreadsheet intelligence · CSV &amp; live data</span>
+      </div>
+      <h2 class="font-display font-light tracking-[-0.03em] text-4xl md:text-5xl leading-[1.0] mb-5">
+        Perplexity-powered<br/>
+        <span class="font-display italic" style="color:var(--teal)">spreadsheet</span> intelligence.
+      </h2>
+      <p class="text-[color:var(--ink-80)] text-base md:text-lg font-light leading-relaxed max-w-2xl">
+        Upload a messy CSV, point Perplexity at a Sheet, or paste in a range. It cleans the data, enriches the columns with cited research, surfaces the trends and anomalies, and ships a dashboard or executive summary — without you writing a single formula.
+      </p>
+    </div>
+
+    <!-- Sheet mock: Before & After -->
+    <div class="grid md:grid-cols-2 gap-3 mb-12">
+
+      <div>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--rose)] mb-2 opacity-70">Before · raw input</div>
+        <div class="sheet-mock">
+          <div class="sheet-row" style="grid-template-columns: 50px 1fr 90px 80px">
+            <div class="sheet-cell header">#</div>
+            <div class="sheet-cell header">Company</div>
+            <div class="sheet-cell header">Rating</div>
+            <div class="sheet-cell header">Date</div>
+          </div>
+          <div class="sheet-row" style="grid-template-columns: 50px 1fr 90px 80px">
+            <div class="sheet-cell">001</div>
+            <div class="sheet-cell">acme corp</div>
+            <div class="sheet-cell" style="color:var(--rose)">"four"</div>
+            <div class="sheet-cell" style="color:var(--rose)">3/4/24</div>
+          </div>
+          <div class="sheet-row" style="grid-template-columns: 50px 1fr 90px 80px">
+            <div class="sheet-cell">002</div>
+            <div class="sheet-cell">ACME Corp.</div>
+            <div class="sheet-cell" style="color:var(--rose)">4 stars</div>
+            <div class="sheet-cell" style="color:var(--rose)">04-Mar-24</div>
+          </div>
+          <div class="sheet-row" style="grid-template-columns: 50px 1fr 90px 80px">
+            <div class="sheet-cell">003</div>
+            <div class="sheet-cell" style="color:var(--rose)">[blank]</div>
+            <div class="sheet-cell">3</div>
+            <div class="sheet-cell" style="color:var(--rose)">2024.03.05</div>
+          </div>
+          <div class="sheet-row" style="grid-template-columns: 50px 1fr 90px 80px">
+            <div class="sheet-cell">004</div>
+            <div class="sheet-cell">globex inc</div>
+            <div class="sheet-cell" style="color:var(--rose)">5/5</div>
+            <div class="sheet-cell" style="color:var(--rose)">Mar 6</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="font-mono text-[10px] uppercase tracking-widest mb-2 flex items-center gap-2" style="color:var(--teal)">
+          <span class="pulse-dot" style="width:6px;height:6px"></span> After · cleaned + enriched
+        </div>
+        <div class="sheet-mock teal-glow">
+          <div class="sheet-row" style="grid-template-columns: 50px 1fr 90px 90px 1fr">
+            <div class="sheet-cell header">#</div>
+            <div class="sheet-cell header">Company</div>
+            <div class="sheet-cell header">Rating</div>
+            <div class="sheet-cell header">Date</div>
+            <div class="sheet-cell header" style="background:rgba(32,184,197,0.1);color:var(--teal)">Sector ✦</div>
+          </div>
+          <div class="sheet-row" style="grid-template-columns: 50px 1fr 90px 90px 1fr">
+            <div class="sheet-cell">001</div>
+            <div class="sheet-cell">Acme Corp</div>
+            <div class="sheet-cell">4.0</div>
+            <div class="sheet-cell">2024-03-04</div>
+            <div class="sheet-cell ai">Manufacturing</div>
+          </div>
+          <div class="sheet-row" style="grid-template-columns: 50px 1fr 90px 90px 1fr">
+            <div class="sheet-cell">002</div>
+            <div class="sheet-cell">Acme Corp</div>
+            <div class="sheet-cell">4.0</div>
+            <div class="sheet-cell">2024-03-04</div>
+            <div class="sheet-cell ai">Manufacturing</div>
+          </div>
+          <div class="sheet-row" style="grid-template-columns: 50px 1fr 90px 90px 1fr">
+            <div class="sheet-cell">003</div>
+            <div class="sheet-cell ai">Acme Corp</div>
+            <div class="sheet-cell">3.0</div>
+            <div class="sheet-cell">2024-03-05</div>
+            <div class="sheet-cell ai">Manufacturing</div>
+          </div>
+          <div class="sheet-row" style="grid-template-columns: 50px 1fr 90px 90px 1fr">
+            <div class="sheet-cell">004</div>
+            <div class="sheet-cell">Globex Inc</div>
+            <div class="sheet-cell">5.0</div>
+            <div class="sheet-cell">2024-03-06</div>
+            <div class="sheet-cell ai">SaaS · B2B</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Setup steps -->
+    <div class="mb-12">
+      <div class="flex items-baseline justify-between mb-7">
+        <h3 class="font-display text-2xl font-light">Workflow · seven steps</h3>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">~6 minutes · per analysis</div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="relative pl-12 panel-step" style="transition-delay:0.05s">
+          <div class="step-num absolute left-0 top-0">01</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Upload a spreadsheet or CSV</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Drag a <span class="font-mono text-white">.csv</span>, <span class="font-mono text-white">.xlsx</span>, or <span class="font-mono text-white">.tsv</span> into Perplexity, or paste a Google Sheets share link. Perplexity parses the structure automatically — no schema definition required.</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.1s">
+          <div class="step-num absolute left-0 top-0">02</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Connect a live data source (optional)</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">For ongoing analysis, link a Google Sheet, GA4 property, BigQuery dataset, or HubSpot view. Perplexity will pull live data each time you re-run the analysis — no stale snapshots.</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.15s">
+          <div class="step-num absolute left-0 top-0">03</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Describe what you want in plain English</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Type a prompt like <span class="text-white">"clean this data, then show me Q4 trends by region with a chart"</span>. Perplexity infers the schema, the cleaning rules, and the analysis path on its own.</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.2s">
+          <div class="step-num absolute left-0 top-0">04</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Review the cleaning &amp; transformations</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Before computing anything, Perplexity shows you a before/after diff — duplicates merged, date formats normalised, missing values flagged, ratings standardised. Approve or adjust.</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.25s">
+          <div class="step-num absolute left-0 top-0">05</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Generate insights, charts, &amp; dashboards</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Perplexity computes the analysis using real code (not estimation), generates the charts, and surfaces trends, outliers, and anomalies with a narrative explanation of what changed and why.</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.3s">
+          <div class="step-num absolute left-0 top-0">06</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Export the report &amp; clean data</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Download the cleaned dataset as a CSV, the analysis as a PDF, or push the result back to a new Google Sheet. Interactive dashboards generate as a shareable web link.</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.35s">
+          <div class="step-num absolute left-0 top-0">07</div>
+          <div class="font-display text-lg font-medium mb-1">Share the findings — with citations</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Send the dashboard link in Slack, drop the brief into Notion, or attach the cleaned CSV to an email. Every derived metric carries its computation path so leadership can audit the math.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Generated dashboard preview -->
+    <div class="mb-12">
+      <div class="flex items-baseline justify-between mb-5">
+        <h3 class="font-display text-2xl font-light">Generated dashboard preview</h3>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">auto-generated from your prompt</div>
+      </div>
+
+      <div class="glass-strong rounded-3xl p-6 md:p-8">
+        <div class="flex items-start justify-between mb-6">
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)] mb-1">Customer feedback · 487 rows</div>
+            <div class="font-display text-xl font-light">Average rating by sector</div>
+          </div>
+          <div class="flex gap-2">
+            <div class="tab-pill" style="font-size:9px">CSV</div>
+            <div class="tab-pill" style="font-size:9px">PDF</div>
+            <div class="tab-pill" style="font-size:9px">SHARE</div>
+          </div>
+        </div>
+
+        <!-- Mini chart -->
+        <div class="grid grid-cols-5 gap-3 mb-6 h-40 items-end">
+          <div class="flex flex-col items-center gap-2">
+            <div class="w-full rounded-t-md" style="background:linear-gradient(180deg,#67E8D7,#20B8C5);height:78%"></div>
+            <div class="font-mono text-[10px] text-[color:var(--ink-60)]">SaaS</div>
+            <div class="font-mono text-[10px] text-white">4.6</div>
+          </div>
+          <div class="flex flex-col items-center gap-2">
+            <div class="w-full rounded-t-md" style="background:linear-gradient(180deg,#67E8D7,#20B8C5);height:62%"></div>
+            <div class="font-mono text-[10px] text-[color:var(--ink-60)]">Mfg</div>
+            <div class="font-mono text-[10px] text-white">3.9</div>
+          </div>
+          <div class="flex flex-col items-center gap-2">
+            <div class="w-full rounded-t-md" style="background:linear-gradient(180deg,#67E8D7,#20B8C5);height:85%"></div>
+            <div class="font-mono text-[10px] text-[color:var(--ink-60)]">Health</div>
+            <div class="font-mono text-[10px] text-white">4.8</div>
+          </div>
+          <div class="flex flex-col items-center gap-2">
+            <div class="w-full rounded-t-md" style="background:linear-gradient(180deg,#67E8D7,#20B8C5);height:48%"></div>
+            <div class="font-mono text-[10px] text-[color:var(--ink-60)]">Retail</div>
+            <div class="font-mono text-[10px] text-white">3.2</div>
+          </div>
+          <div class="flex flex-col items-center gap-2">
+            <div class="w-full rounded-t-md" style="background:linear-gradient(180deg,#67E8D7,#20B8C5);height:71%"></div>
+            <div class="font-mono text-[10px] text-[color:var(--ink-60)]">Fin</div>
+            <div class="font-mono text-[10px] text-white">4.3</div>
+          </div>
+        </div>
+
+        <div class="pt-5 border-t border-[color:var(--line)] grid grid-cols-3 gap-4">
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">Highest</div>
+            <div class="font-display text-lg font-light mt-1">Healthcare · 4.8</div>
+          </div>
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">Anomaly</div>
+            <div class="font-display text-lg font-light mt-1" style="color:var(--rose)">Retail · −34% MoM</div>
+          </div>
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">Overall avg</div>
+            <div class="font-display text-lg font-light mt-1" style="color:var(--teal)">4.16 / 5</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Example prompts -->
+    <div class="mb-12">
+      <div class="flex items-baseline justify-between mb-5">
+        <h3 class="font-display text-2xl font-light">Example prompts</h3>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">paste with your file</div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-2">
+        <div class="prompt-chip">Analyze customer sentiment by product line</div>
+        <div class="prompt-chip">Generate a Q4 sales trend report with charts</div>
+        <div class="prompt-chip">Find anomalies in this transaction dataset</div>
+        <div class="prompt-chip">Create an executive dashboard from this sheet</div>
+        <div class="prompt-chip">Clean dates, normalise ratings, dedupe rows</div>
+        <div class="prompt-chip">Enrich each company row with its industry &amp; HQ</div>
+        <div class="prompt-chip">Compute MoM growth by region with a heatmap</div>
+        <div class="prompt-chip">Summarise this CSV in 3 bullets for leadership</div>
+      </div>
+    </div>
+
+    <!-- Capabilities -->
+    <div class="mb-8">
+      <h3 class="font-display text-2xl font-light mb-5">What Perplexity can do to a spreadsheet</h3>
+      <div class="grid md:grid-cols-2 gap-3">
+        <div class="glass rounded-2xl p-5">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-3">Capability 01</div>
+          <div class="font-display text-base font-medium mb-1">Clean &amp; normalise</div>
+          <div class="text-xs text-[color:var(--ink-60)] leading-relaxed">Dedupe rows, standardise dates, fix capitalisation, parse stringified numbers, flag missing values.</div>
+        </div>
+        <div class="glass rounded-2xl p-5">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-3">Capability 02</div>
+          <div class="font-display text-base font-medium mb-1">Enrich columns</div>
+          <div class="text-xs text-[color:var(--ink-60)] leading-relaxed">Add sector, HQ, employee count, funding stage, or any web-derivable attribute — with citations.</div>
+        </div>
+        <div class="glass rounded-2xl p-5">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-3">Capability 03</div>
+          <div class="font-display text-base font-medium mb-1">Detect trends &amp; anomalies</div>
+          <div class="text-xs text-[color:var(--ink-60)] leading-relaxed">Surface outliers, MoM shifts, segment-level changes, and narrative explanations for what moved.</div>
+        </div>
+        <div class="glass rounded-2xl p-5">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-3">Capability 04</div>
+          <div class="font-display text-base font-medium mb-1">Generate dashboards</div>
+          <div class="text-xs text-[color:var(--ink-60)] leading-relaxed">Build charts, filters, and shareable interactive dashboards — exportable as PDF or hosted link.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Organizational automation playbook -->
+    <div class="mb-12">
+      <div class="flex items-baseline justify-between mb-5">
+        <h3 class="font-display text-2xl font-light">Automation playbook for your org</h3>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">scheduled · re-runnable · zero formulas</div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="relative pl-12 panel-step" style="transition-delay:0.05s">
+          <div class="step-num absolute left-0 top-0">A1</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Mailbox warmup dashboard</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Pipe daily warmup exports (active mailboxes, reputation tiers, reply rate, gap-to-benchmark) into a Sheet — Perplexity auto-computes the 5-bullet batch summary across every vendor and batch, ranks them, and flags which to deploy or nurture.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">analyze vendor batches · rank · flag deployment-ready</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.1s">
+          <div class="step-num absolute left-0 top-0">A2</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Outbound campaign performance roll-up</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Connect Instantly's campaign export — Perplexity normalises per-mailbox numbers, rolls up meetings / positives / futures by vendor (Inbox Kit, Warmup IP, Inbox Navigator), and outputs the dark-editorial dashboard HTML the team already uses.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">roll up by vendor · render HTML · drop into Slack</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.15s">
+          <div class="step-num absolute left-0 top-0">A3</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">GSC audit &amp; SEO opportunity finder</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Export Google Search Console queries into a Sheet — Perplexity surfaces high-impression / low-CTR pages, suggests rewritten meta titles, flags pages that should be noindexed, and identifies canonical conflicts. Five hours of manual auditing becomes five minutes.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">audit GSC export · flag CTR &lt; 1% · suggest rewrites</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.2s">
+          <div class="step-num absolute left-0 top-0">A4</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Lead-list enrichment for outbound</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Drop a list of company names from Apollo or LinkedIn — Perplexity enriches each row with industry, headcount, recent funding, tech stack, and a one-line fit-rationale for QA / DEVTEST / AI services. Tier-1 geo filter applied automatically.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">enrich rows · score fit · tag tier-1 geo</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.25s">
+          <div class="step-num absolute left-0 top-0">A5</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Vendor invoice analysis</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Upload monthly mailbox or tooling invoices — Perplexity breaks down spend by domain, employee, and outbound vs internal, surfaces pricing-tier changes month-over-month, and outputs a clean cost-allocation table.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">parse invoices · group by domain · diff vs last month</div>
+        </div>
+
+        <div class="relative pl-12 panel-step" style="transition-delay:0.3s">
+          <div class="step-num absolute left-0 top-0">A6</div>
+          <div class="font-display text-lg font-medium mb-1">Content QA scoring</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Feed in a blog audit sheet — Perplexity scores each post across SEO, AI-writing patterns, GEO, AEO, and grammar, then ranks writers by revision-cycle quality. The structured five-dimension audit becomes a one-prompt run.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">score each post · 5 dimensions · rank writers</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="glass rounded-2xl p-6 border-l-2" style="border-left-color:var(--teal)">
+      <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-3">Notes for your meeting</div>
+      <ul class="space-y-2 text-sm text-[color:var(--ink-80)] leading-relaxed">
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Perplexity runs real code (Python / pandas) under the hood — analysis is computed, not estimated.</li>
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>You can inspect the code it ran before accepting the output, for full auditability.</li>
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Uploaded files are processed in the user's workspace and aren't used to train any model.</li>
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Re-running the same prompt on updated data takes seconds — useful for weekly &amp; monthly reports.</li>
+      </ul>
+    </div>
+  </div>
+</aside>
+
+<!-- LINKEDIN PANEL -->
+<aside class="panel-drawer" id="panel-linkedin" aria-hidden="true">
+  <div class="panel-close">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:#0A66C2">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.063 2.063 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+      </div>
+      <div>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">Workflow · 03</div>
+        <div class="font-display text-lg font-medium">LinkedIn Research</div>
+      </div>
+    </div>
+    <button class="panel-close-btn" aria-label="Close panel">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="px-7 md:px-12 py-10">
+
+    <!-- Hero -->
+    <div class="mb-12">
+      <div class="section-label mb-6">
+        <span class="pulse-dot"></span>
+        <span>Lead intelligence · prospect-to-pipeline</span>
+      </div>
+      <h2 class="font-display font-light tracking-[-0.03em] text-4xl md:text-5xl leading-[1.0] mb-5">
+        From a name<br/>
+        <span class="font-display italic" style="color:var(--teal)">to a personalised</span> outreach, in 30 seconds.
+      </h2>
+      <p class="text-[color:var(--ink-80)] text-base md:text-lg font-light leading-relaxed max-w-2xl">
+        Paste any LinkedIn URL — Perplexity profiles the prospect, scores fit against your ICP, surfaces recent posts, hiring signals, funding news, and shared context, then drafts an opener that doesn't sound like a template.
+      </p>
+    </div>
+
+    <!-- Profile mock -->
+    <div class="glass-strong rounded-3xl p-6 md:p-8 mb-12 teal-glow">
+      <div class="flex flex-wrap items-start gap-4 mb-6">
+        <div class="w-14 h-14 rounded-full flex items-center justify-center" style="background:linear-gradient(135deg,#0A66C2,#004182)">
+          <span class="font-display text-xl text-white">JD</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="font-display text-xl font-medium">Jane Doe</div>
+          <div class="text-sm text-[color:var(--ink-80)]">VP Engineering · FinTech Co · London, UK</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)] mt-1">linkedin.com/in/janedoe · scanned 2.4s ago</div>
+        </div>
+        <div class="text-right">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">Fit score</div>
+          <div class="font-display text-3xl font-light" style="color:var(--teal)">87</div>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-3 gap-3 mb-6">
+        <div class="glass rounded-xl p-4">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-2">Signal · hiring</div>
+          <div class="text-sm text-white leading-snug">Team posted 3 SDET roles in last 30 days</div>
+        </div>
+        <div class="glass rounded-xl p-4">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-2">Signal · funding</div>
+          <div class="text-sm text-white leading-snug">Series B closed 6 weeks ago — £42M</div>
+        </div>
+        <div class="glass rounded-xl p-4">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-2">Signal · post</div>
+          <div class="text-sm text-white leading-snug">Wrote about flaky test suites last week</div>
+        </div>
+      </div>
+      <div class="pt-5 border-t border-[color:var(--line)]">
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)] mb-2">Drafted opener</div>
+        <div class="text-sm text-[color:var(--ink-80)] leading-relaxed italic">"Saw your post on flaky tests — we've been deep in cross-platform Appium reliability for the Titan Email team for a while. Given the SDET hires you're planning post-Series-B, worth comparing notes? Happy to share what's worked for us at Frugal Testing across iOS and Android."</div>
+      </div>
+    </div>
+
+    <!-- Setup steps -->
+    <div class="mb-12">
+      <div class="flex items-baseline justify-between mb-7">
+        <h3 class="font-display text-2xl font-light">Workflow · seven steps</h3>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">~3 minutes · per prospect</div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="relative pl-12 panel-step" style="transition-delay:0.05s">
+          <div class="step-num absolute left-0 top-0">01</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Paste a LinkedIn URL or name + company</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Either works. Perplexity resolves the profile, even if the URL is to a post or article the person wrote.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.1s">
+          <div class="step-num absolute left-0 top-0">02</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Describe your ICP &amp; offer in plain English</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">One sentence is enough: "We sell QA automation services to Series-A-and-up SaaS in the UK / UAE / GCC." Perplexity uses this to score fit.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.15s">
+          <div class="step-num absolute left-0 top-0">03</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Perplexity pulls the profile + context</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Recent posts, comments, role history, mutual connections, company news, hiring trends, recent funding — all in parallel.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.2s">
+          <div class="step-num absolute left-0 top-0">04</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Get a fit score with reasoning</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">A 0–100 score, plus the one-line "why" — geo fit, role fit, signal strength, timing fit.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.25s">
+          <div class="step-num absolute left-0 top-0">05</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Auto-draft a personalised opener</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Short, direct, no em dashes, no filler — referencing one real piece of recent context the prospect actually published.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.3s">
+          <div class="step-num absolute left-0 top-0">06</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Push to Instantly or your CRM</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Export the row directly into Instantly, HubSpot, or Apollo — opener, fit score, signals, and citations all carry across.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.35s">
+          <div class="step-num absolute left-0 top-0">07</div>
+          <div class="font-display text-lg font-medium mb-1">Loop in account-level signals</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">For tier-1 accounts, ask Perplexity to monitor — get pinged when the prospect changes roles, publishes, or the company hits a hiring or funding milestone.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Automation playbook -->
+    <div class="mb-12">
+      <div class="flex items-baseline justify-between mb-5">
+        <h3 class="font-display text-2xl font-light">Automation playbook for your org</h3>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">outbound · daily · zero-touch</div>
+      </div>
+      <div class="space-y-4">
+        <div class="relative pl-12 panel-step" style="transition-delay:0.05s">
+          <div class="step-num absolute left-0 top-0">A1</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Daily ICP-scan</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Each morning, Perplexity sweeps LinkedIn for VP/Director-level Engineering and QA hires in Tier-1 geos (UK, Ireland, AU, CA, UAE / GCC). New matches land in a Slack channel with fit scores attached.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">daily 08:30 · scan ICP · post to #outbound-leads</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.1s">
+          <div class="step-num absolute left-0 top-0">A2</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Account-trigger monitoring</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Add 200 target accounts — Perplexity watches LinkedIn + press for funding rounds, exec changes, and product launches. Each trigger generates a fresh opener referencing the event.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">watch 200 accounts · alert on trigger · draft opener</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.15s">
+          <div class="step-num absolute left-0 top-0">A3</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Reply-thread enrichment</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">When a prospect replies, Perplexity re-pulls their profile, surfaces what they've done since the first touch, and drafts the follow-up using fresh context.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">on reply · re-enrich · draft follow-up</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.2s">
+          <div class="step-num absolute left-0 top-0">A4</div>
+          <div class="font-display text-lg font-medium mb-1">Case-study matcher</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">For each scored lead, Perplexity suggests the closest internal case study (Dubai Police, Dubai Airports, Emirates, gaming, AI) — so outreach lands with proof, not promises.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">match prospect · suggest case study · attach link</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Example prompts -->
+    <div class="mb-12">
+      <h3 class="font-display text-2xl font-light mb-5">Example prompts</h3>
+      <div class="grid md:grid-cols-2 gap-2">
+        <div class="prompt-chip">Profile [LinkedIn URL] · score fit for QA / DEVTEST</div>
+        <div class="prompt-chip">Find VPs of Engineering hired in UAE last 30 days</div>
+        <div class="prompt-chip">Draft a 3-line opener referencing their latest post</div>
+        <div class="prompt-chip">List companies in London Series-B+ with SDET openings</div>
+        <div class="prompt-chip">Who at [company] handles QA decisions?</div>
+        <div class="prompt-chip">Generate a follow-up using their reply context</div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="glass rounded-2xl p-6 border-l-2" style="border-left-color:var(--teal)">
+      <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-3">Notes for your meeting</div>
+      <ul class="space-y-2 text-sm text-[color:var(--ink-80)] leading-relaxed">
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Every claim about a prospect carries the source — LinkedIn post, press release, news article.</li>
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Fit scoring is reproducible — the same ICP definition produces the same score across runs.</li>
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Openers respect the team's voice rules: short, direct, no em dashes, no filler phrases.</li>
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Works alongside existing Apollo and Instantly stack — no replacement, just enrichment.</li>
+      </ul>
+    </div>
+  </div>
+</aside>
+
+<!-- PROJECT MGMT PANEL -->
+<aside class="panel-drawer" id="panel-pm" aria-hidden="true">
+  <div class="panel-close">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:#5E6AD2">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M3 3h7v7H3V3zm0 11h7v7H3v-7zm11-11h7v7h-7V3zm0 11h7v7h-7v-7z"/></svg>
+      </div>
+      <div>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">Workflow · 04</div>
+        <div class="font-display text-lg font-medium">Project Management</div>
+      </div>
+    </div>
+    <button class="panel-close-btn" aria-label="Close panel">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="px-7 md:px-12 py-10">
+
+    <!-- Hero -->
+    <div class="mb-12">
+      <div class="section-label mb-6">
+        <span class="pulse-dot"></span>
+        <span>Linear · Jira · Asana · Notion</span>
+      </div>
+      <h2 class="font-display font-light tracking-[-0.03em] text-4xl md:text-5xl leading-[1.0] mb-5">
+        Sprint visibility,<br/>
+        <span class="font-display italic" style="color:var(--teal)">without the</span> sprint review.
+      </h2>
+      <p class="text-[color:var(--ink-80)] text-base md:text-lg font-light leading-relaxed max-w-2xl">
+        Perplexity reads across every ticket tool you use, summarises what shipped, what's blocked, and what's slipping. Stand-ups go from 20 minutes of "what did you do yesterday" to a one-screen brief everyone reads before they show up.
+      </p>
+    </div>
+
+    <!-- Ticket board mock -->
+    <div class="glass-strong rounded-3xl p-6 md:p-8 mb-12">
+      <div class="flex items-center justify-between mb-5">
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">Sprint 47 · auto-summary</div>
+        <div class="flex gap-2">
+          <div class="tab-pill" style="font-size:9px">14 SHIPPED</div>
+          <div class="tab-pill" style="font-size:9px">6 IN FLIGHT</div>
+          <div class="tab-pill" style="font-size:9px;background:rgba(224,122,107,0.08);border-color:rgba(224,122,107,0.3);color:var(--rose)">3 BLOCKED</div>
+        </div>
+      </div>
+      <div class="space-y-2">
+        <div class="glass rounded-xl p-3 flex items-center justify-between">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-2 h-2 rounded-full" style="background:var(--teal)"></div>
+            <div class="font-mono text-[10px] text-[color:var(--ink-60)]">FT-1284</div>
+            <div class="text-sm text-white truncate">Appium cross-platform sync for Titan Email iOS</div>
+          </div>
+          <div class="tab-pill" style="font-size:9px">SHIPPED</div>
+        </div>
+        <div class="glass rounded-xl p-3 flex items-center justify-between">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-2 h-2 rounded-full" style="background:#E8C988"></div>
+            <div class="font-mono text-[10px] text-[color:var(--ink-60)]">FT-1290</div>
+            <div class="text-sm text-white truncate">Pact contract test suite for payments API</div>
+          </div>
+          <div class="tab-pill" style="font-size:9px;background:rgba(232,201,136,0.08);border-color:rgba(232,201,136,0.3);color:#E8C988">IN REVIEW</div>
+        </div>
+        <div class="glass rounded-xl p-3 flex items-center justify-between" style="border-color:rgba(224,122,107,0.25)">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-2 h-2 rounded-full" style="background:var(--rose)"></div>
+            <div class="font-mono text-[10px] text-[color:var(--ink-60)]">FT-1295</div>
+            <div class="text-sm text-white truncate">Game test framework · OpenCV detection</div>
+          </div>
+          <div class="tab-pill" style="font-size:9px;background:rgba(224,122,107,0.08);border-color:rgba(224,122,107,0.3);color:var(--rose)">BLOCKED · 3d</div>
+        </div>
+      </div>
+      <div class="mt-5 pt-5 border-t border-[color:var(--line)]">
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-2">Perplexity narrative</div>
+        <div class="text-sm text-[color:var(--ink-80)] leading-relaxed">Sprint 47 shipped 14 tickets on plan. <span style="color:var(--rose)">FT-1295 is the only meaningful risk</span> — blocked 3 days waiting on the vision-model evaluation. Recommend pulling it into Sprint 48 or splitting OCR scope. Velocity is up 12% from Sprint 46; reviewer load on Jay is heavy (8 PRs queued).</div>
+      </div>
+    </div>
+
+    <!-- Setup steps -->
+    <div class="mb-12">
+      <div class="flex items-baseline justify-between mb-7">
+        <h3 class="font-display text-2xl font-light">Workflow · six steps</h3>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">~5 minutes · once per tool</div>
+      </div>
+      <div class="space-y-4">
+        <div class="relative pl-12 panel-step" style="transition-delay:0.05s">
+          <div class="step-num absolute left-0 top-0">01</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Connect Linear / Jira / Asana / Notion</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">From Perplexity → Connectors, authorise the tools you use. Read-only by default; write access only for tools where you want it to update tickets.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.1s">
+          <div class="step-num absolute left-0 top-0">02</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Scope projects &amp; teams</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Choose which projects, repos, or workspaces Perplexity can read. Per-team scoping respects existing access rules.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.15s">
+          <div class="step-num absolute left-0 top-0">03</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Ask for a sprint summary</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Plain prompt: "summarise current sprint · highlight blockers and PR-review backlog." Output: shipped, in-flight, blocked, risk narrative.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.2s">
+          <div class="step-num absolute left-0 top-0">04</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Drill into any ticket</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Click any cited ticket — Perplexity pulls the full thread, recent commits, linked PRs, and surfaces the open question.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.25s">
+          <div class="step-num absolute left-0 top-0">05</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Draft updates &amp; comments</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">"Write the customer-facing release note for FT-1284" → ready-to-paste output, in your team's existing voice.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.3s">
+          <div class="font-display text-lg font-medium mb-1">Schedule the recap</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Friday 5:00 PM → DM founder · weekly sprint recap. Saturday-morning leadership read becomes a single screen.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Automation playbook -->
+    <div class="mb-12">
+      <div class="flex items-baseline justify-between mb-5">
+        <h3 class="font-display text-2xl font-light">Automation playbook for your org</h3>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">PR · sprint · release</div>
+      </div>
+      <div class="space-y-4">
+        <div class="relative pl-12 panel-step" style="transition-delay:0.05s">
+          <div class="step-num absolute left-0 top-0">A1</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">PR review queue health-check</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Daily check on stale PRs (Jay's queue especially) — Perplexity flags PRs aging more than 48 hours and posts a reviewer-load summary to Slack so no one becomes a bottleneck.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">daily 10:00 · PR age &gt; 48h · post backlog</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.1s">
+          <div class="step-num absolute left-0 top-0">A2</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Multi-agent ticket monitor</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Across the 5-agent SEO + audit + perf + traffic + clarity setup — Perplexity aggregates each agent's open action items into a single weekly view for the GA parent agent and the website agent.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">weekly · aggregate actions across agents</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.15s">
+          <div class="step-num absolute left-0 top-0">A3</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Release-note drafting</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">When a sprint closes, Perplexity reads every shipped ticket + linked PR and drafts the external release note — technical and customer-facing versions, ready for review.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">on sprint close · draft notes · post to #releases</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.2s">
+          <div class="step-num absolute left-0 top-0">A4</div>
+          <div class="font-display text-lg font-medium mb-1">Blocker escalation</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Any ticket blocked &gt; 3 days gets a Perplexity comment summarising the root-cause discussion and tagging the unblocker. No more silent blockers piling up.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">on blocked &gt; 72h · summarise · tag owner</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Example prompts -->
+    <div class="mb-12">
+      <h3 class="font-display text-2xl font-light mb-5">Example prompts</h3>
+      <div class="grid md:grid-cols-2 gap-2">
+        <div class="prompt-chip">Summarise this sprint · group by status · flag risks</div>
+        <div class="prompt-chip">Which tickets are blocked and why?</div>
+        <div class="prompt-chip">Draft a customer-facing release note for FT-1284</div>
+        <div class="prompt-chip">Reviewer load across the engineering team this week</div>
+        <div class="prompt-chip">Tickets touching the Appium framework this month</div>
+        <div class="prompt-chip">Build a sprint retro deck from this sprint's data</div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="glass rounded-2xl p-6 border-l-2" style="border-left-color:var(--teal)">
+      <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-3">Notes for your meeting</div>
+      <ul class="space-y-2 text-sm text-[color:var(--ink-80)] leading-relaxed">
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Read-only by default — no risk of accidental ticket edits.</li>
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Per-project scoping means client confidential work stays isolated.</li>
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Works in parallel with the existing 5-agent setup — Perplexity is the read layer.</li>
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Every cited ticket links back, so the audit trail stays intact.</li>
+      </ul>
+    </div>
+  </div>
+</aside>
+
+<!-- ANALYTICS PANEL -->
+<aside class="panel-drawer" id="panel-analytics" aria-hidden="true">
+  <div class="panel-close">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#F59E0B,#D97706)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 4 4 5-5"/></svg>
+      </div>
+      <div>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">Workflow · 05</div>
+        <div class="font-display text-lg font-medium">Analytics &amp; BI</div>
+      </div>
+    </div>
+    <button class="panel-close-btn" aria-label="Close panel">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="px-7 md:px-12 py-10">
+
+    <!-- Hero -->
+    <div class="mb-12">
+      <div class="section-label mb-6">
+        <span class="pulse-dot"></span>
+        <span>GA4 · Microsoft Clarity · GSC · BigQuery</span>
+      </div>
+      <h2 class="font-display font-light tracking-[-0.03em] text-4xl md:text-5xl leading-[1.0] mb-5">
+        Plain-language questions,<br/>
+        <span class="font-display italic" style="color:var(--teal)">computed</span> answers.
+      </h2>
+      <p class="text-[color:var(--ink-80)] text-base md:text-lg font-light leading-relaxed max-w-2xl">
+        Connect your analytics stack once. Then ask in English: "what changed in organic traffic last week?" Perplexity queries the data, runs the comparison, builds the chart, and explains the why — with the cited dimension cuts behind it.
+      </p>
+    </div>
+
+    <!-- Mini dashboard -->
+    <div class="glass-strong rounded-3xl p-6 md:p-8 mb-12">
+      <div class="flex items-start justify-between mb-6">
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)] mb-1">frugaltesting.com · last 7 days</div>
+          <div class="font-display text-xl font-light">Organic traffic explained</div>
+        </div>
+        <div class="text-right">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">vs prev period</div>
+          <div class="font-display text-2xl font-light" style="color:var(--teal)">+18.4%</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-7 gap-2 h-32 items-end mb-5">
+        <div class="flex flex-col items-center gap-2"><div class="w-full rounded-t" style="background:linear-gradient(180deg,#67E8D7,#20B8C5);height:55%"></div><div class="font-mono text-[9px] text-[color:var(--ink-60)]">M</div></div>
+        <div class="flex flex-col items-center gap-2"><div class="w-full rounded-t" style="background:linear-gradient(180deg,#67E8D7,#20B8C5);height:62%"></div><div class="font-mono text-[9px] text-[color:var(--ink-60)]">T</div></div>
+        <div class="flex flex-col items-center gap-2"><div class="w-full rounded-t" style="background:linear-gradient(180deg,#67E8D7,#20B8C5);height:70%"></div><div class="font-mono text-[9px] text-[color:var(--ink-60)]">W</div></div>
+        <div class="flex flex-col items-center gap-2"><div class="w-full rounded-t" style="background:linear-gradient(180deg,#67E8D7,#20B8C5);height:78%"></div><div class="font-mono text-[9px] text-[color:var(--ink-60)]">T</div></div>
+        <div class="flex flex-col items-center gap-2"><div class="w-full rounded-t" style="background:linear-gradient(180deg,#67E8D7,#20B8C5);height:88%"></div><div class="font-mono text-[9px] text-[color:var(--ink-60)]">F</div></div>
+        <div class="flex flex-col items-center gap-2"><div class="w-full rounded-t" style="background:linear-gradient(180deg,#67E8D7,#20B8C5);height:72%"></div><div class="font-mono text-[9px] text-[color:var(--ink-60)]">S</div></div>
+        <div class="flex flex-col items-center gap-2"><div class="w-full rounded-t" style="background:linear-gradient(180deg,#67E8D7,#20B8C5);height:95%"></div><div class="font-mono text-[9px] text-[color:var(--ink-60)]">S</div></div>
+      </div>
+
+      <div class="pt-5 border-t border-[color:var(--line)]">
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-2">Why it moved</div>
+        <div class="text-sm text-[color:var(--ink-80)] leading-relaxed">Growth is concentrated in two query clusters: <span class="text-white">"playwright vs selenium"</span> (+34% impressions, CTR up 0.8pp) and <span class="text-white">"appium ios setup"</span> (+22%). Two new blog posts went live on Tue / Thu — the lift matches their indexing curve. No paid spend changed.</div>
+      </div>
+    </div>
+
+    <!-- Setup steps -->
+    <div class="mb-12">
+      <div class="flex items-baseline justify-between mb-7">
+        <h3 class="font-display text-2xl font-light">Workflow · six steps</h3>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">~4 minutes · once per source</div>
+      </div>
+      <div class="space-y-4">
+        <div class="relative pl-12 panel-step" style="transition-delay:0.05s">
+          <div class="step-num absolute left-0 top-0">01</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Connect GA4, GSC, Clarity</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Authorise read access to GA4 (property 342905807), GSC properties for frugaltesting.com and bnxt.ai, and the Microsoft Clarity project. One-time OAuth per source.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.1s">
+          <div class="step-num absolute left-0 top-0">02</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Ask anything in plain English</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">"Compare bnxt.ai organic traffic this month vs last." Perplexity infers the query, the dimensions, the comparison window — no SQL needed.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.15s">
+          <div class="step-num absolute left-0 top-0">03</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Inspect the query before it runs</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">See the resolved query, date ranges, and segment definitions. Adjust if needed — the prompt language updates live with each correction.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.2s">
+          <div class="step-num absolute left-0 top-0">04</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Get a chart + a narrative</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">The output is never just numbers — Perplexity explains what moved, why, and what cohort is driving the change.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.25s">
+          <div class="step-num absolute left-0 top-0">05</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Pivot the question</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">"Now break that down by device" or "show only India traffic." The follow-up inherits context — no re-asking the original.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.3s">
+          <div class="font-display text-lg font-medium mb-1">Export or schedule</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Save the chart, drop it into the dashboard HTML format the team already uses, or schedule the same query weekly with auto-updated numbers.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Automation playbook -->
+    <div class="mb-12">
+      <div class="flex items-baseline justify-between mb-5">
+        <h3 class="font-display text-2xl font-light">Automation playbook for your org</h3>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">SEO · perf · traffic · clarity</div>
+      </div>
+      <div class="space-y-4">
+        <div class="relative pl-12 panel-step" style="transition-delay:0.05s">
+          <div class="step-num absolute left-0 top-0">A1</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Daily SEO health snapshot</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Each morning, Perplexity pulls GSC for both frugaltesting.com and bnxt.ai — flags pages slipping in position, new CTR opportunities, and any sudden indexation drops. One screen, daily, in #seo-daily.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">daily 08:00 · GSC delta · post to channel</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.1s">
+          <div class="step-num absolute left-0 top-0">A2</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Site-health watcher (bnxt.ai)</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Tracks the bnxt.ai health score against the 73/100 target from a 42 baseline — when a check regresses (canonical conflict, 5xx spike, bandwidth blowout), Perplexity posts the root-cause hypothesis to #claude-website-alerts.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">hourly · health check · alert if regress &gt; 5pts</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.15s">
+          <div class="step-num absolute left-0 top-0">A3</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Clarity session triage</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Microsoft Clarity (project odd1dxjync) sessions with rage-clicks or dead-clicks get summarised — Perplexity bundles the top 5 friction points each week with the URLs and the suggested fix.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">weekly · top friction · suggested fixes</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.2s">
+          <div class="step-num absolute left-0 top-0">A4</div>
+          <div class="font-display text-lg font-medium mb-1">Performance regression brief</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Weekly pull of Core Web Vitals across both properties — Perplexity highlights pages that regressed, ties them back to recent Webflow changes, and drafts the fix-ticket.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">weekly · CWV regress · draft Linear ticket</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Example prompts -->
+    <div class="mb-12">
+      <h3 class="font-display text-2xl font-light mb-5">Example prompts</h3>
+      <div class="grid md:grid-cols-2 gap-2">
+        <div class="prompt-chip">What changed in organic traffic last week, and why?</div>
+        <div class="prompt-chip">Top 20 high-impression / low-CTR pages on bnxt.ai</div>
+        <div class="prompt-chip">Compare blog A vs blog B · dwell time + scroll depth</div>
+        <div class="prompt-chip">Which keywords moved into top 10 this month?</div>
+        <div class="prompt-chip">Rage-click heatmap for /ai-services this week</div>
+        <div class="prompt-chip">PSEO pages with zero impressions in 30 days</div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="glass rounded-2xl p-6 border-l-2" style="border-left-color:var(--teal)">
+      <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-3">Notes for your meeting</div>
+      <ul class="space-y-2 text-sm text-[color:var(--ink-80)] leading-relaxed">
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Read-only — Perplexity never writes to GA4 or alters tracking.</li>
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Outputs are reproducible — same prompt, same data window, same chart.</li>
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Fits alongside Ahrefs and the existing FT-Perf / FT-Traffic agents — not a replacement.</li>
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Dashboards render in the same dark-editorial HTML style the team already ships.</li>
+      </ul>
+    </div>
+  </div>
+</aside>
+
+<!-- WEB RESEARCH PANEL -->
+<aside class="panel-drawer" id="panel-research" aria-hidden="true">
+  <div class="panel-close">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#20B8C5,#0B6E78)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>
+      </div>
+      <div>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">Workflow · 06</div>
+        <div class="font-display text-lg font-medium">Web research &amp; scraping</div>
+      </div>
+    </div>
+    <button class="panel-close-btn" aria-label="Close panel">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="px-7 md:px-12 py-10">
+
+    <!-- Hero -->
+    <div class="mb-12">
+      <div class="section-label mb-6">
+        <span class="pulse-dot"></span>
+        <span>Scrape · extract · synthesise · cite</span>
+      </div>
+      <h2 class="font-display font-light tracking-[-0.03em] text-4xl md:text-5xl leading-[1.0] mb-5">
+        Any page,<br/>
+        <span class="font-display italic" style="color:var(--teal)">any document,</span> structured.
+      </h2>
+      <p class="text-[color:var(--ink-80)] text-base md:text-lg font-light leading-relaxed max-w-2xl">
+        Point Perplexity at a URL, a PDF, or a list of pages. It extracts the data you describe, synthesises across sources, and cites every claim back to its origin. Competitor research, market scans, content audits — the manual work disappears.
+      </p>
+    </div>
+
+    <!-- Extraction mock -->
+    <div class="glass-strong rounded-3xl p-6 md:p-8 mb-12">
+      <div class="flex items-center justify-between mb-5">
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">Competitor pricing scan · 12 sites · 4.1s</div>
+        <div class="tab-pill" style="font-size:9px">1,204 SOURCES</div>
+      </div>
+      <div class="sheet-mock">
+        <div class="sheet-row" style="grid-template-columns: 1.6fr 1fr 1fr 1fr">
+          <div class="sheet-cell header">Competitor</div>
+          <div class="sheet-cell header">Starting price</div>
+          <div class="sheet-cell header">Pricing model</div>
+          <div class="sheet-cell header">Last updated</div>
+        </div>
+        <div class="sheet-row" style="grid-template-columns: 1.6fr 1fr 1fr 1fr">
+          <div class="sheet-cell">QualiTest</div>
+          <div class="sheet-cell ai">$8,500 / mo</div>
+          <div class="sheet-cell ai">Per-tester</div>
+          <div class="sheet-cell">2026-04-12</div>
+        </div>
+        <div class="sheet-row" style="grid-template-columns: 1.6fr 1fr 1fr 1fr">
+          <div class="sheet-cell">Testlio</div>
+          <div class="sheet-cell ai">Custom</div>
+          <div class="sheet-cell ai">Per-test-hour</div>
+          <div class="sheet-cell">2026-03-28</div>
+        </div>
+        <div class="sheet-row" style="grid-template-columns: 1.6fr 1fr 1fr 1fr">
+          <div class="sheet-cell">Applause</div>
+          <div class="sheet-cell ai">$15,000 / mo</div>
+          <div class="sheet-cell ai">Tiered</div>
+          <div class="sheet-cell">2026-05-02</div>
+        </div>
+        <div class="sheet-row" style="grid-template-columns: 1.6fr 1fr 1fr 1fr">
+          <div class="sheet-cell">Test IO</div>
+          <div class="sheet-cell ai">$4,000 / mo</div>
+          <div class="sheet-cell ai">Subscription</div>
+          <div class="sheet-cell">2026-04-30</div>
+        </div>
+      </div>
+      <div class="pt-5 mt-5 border-t border-[color:var(--line)] font-mono text-[10px] text-[color:var(--ink-60)]">
+        ↳ Every cell links back to its source page · cached version available
+      </div>
+    </div>
+
+    <!-- Setup steps -->
+    <div class="mb-12">
+      <div class="flex items-baseline justify-between mb-7">
+        <h3 class="font-display text-2xl font-light">Workflow · six steps</h3>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">~7 minutes · per scan</div>
+      </div>
+      <div class="space-y-4">
+        <div class="relative pl-12 panel-step" style="transition-delay:0.05s">
+          <div class="step-num absolute left-0 top-0">01</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Give Perplexity a target</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Either a URL, a list of URLs, a domain ("scan everything on competitor.com/pricing"), or a search ("find every QA agency in the UAE").</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.1s">
+          <div class="step-num absolute left-0 top-0">02</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Describe the schema</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">"For each competitor: name, starting price, pricing model, last-updated date, target industry." Perplexity uses this as the extraction template across every source.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.15s">
+          <div class="step-num absolute left-0 top-0">03</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Scrape runs in parallel</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">No setup, no proxies, no API keys. Perplexity handles rate-limits, JS-rendered pages, and PDFs natively.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.2s">
+          <div class="step-num absolute left-0 top-0">04</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Output as a table + citations</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Each row carries the source URL. Missing data is flagged, not hallucinated — Perplexity tells you what it couldn't find.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.25s">
+          <div class="step-num absolute left-0 top-0">05</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Synthesise across sources</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">"Now write a 200-word executive summary of how our pricing compares." Output: the narrative, not just the data.</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.3s">
+          <div class="font-display text-lg font-medium mb-1">Schedule re-runs</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed">Pricing changes monthly. Schedule the same scan weekly — you get a diff: what changed, who moved, by how much.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Automation playbook -->
+    <div class="mb-12">
+      <div class="flex items-baseline justify-between mb-5">
+        <h3 class="font-display text-2xl font-light">Automation playbook for your org</h3>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--ink-60)]">market intel · content audit · case studies</div>
+      </div>
+      <div class="space-y-4">
+        <div class="relative pl-12 panel-step" style="transition-delay:0.05s">
+          <div class="step-num absolute left-0 top-0">A1</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Competitor pricing &amp; positioning watch</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Weekly scan of the QA-services and AI-engineering competitor set — Perplexity diffs pricing, positioning, and case-study additions, posting only what changed to Slack.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">weekly · scan competitor set · diff vs last week</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.1s">
+          <div class="step-num absolute left-0 top-0">A2</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Prospect company research</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Drop a prospect URL — Perplexity scrapes their site, careers page, press, and recent press coverage to build a one-page Understanding Questionnaire and BD notes.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">on prospect added · scrape site · draft UQ</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.15s">
+          <div class="step-num absolute left-0 top-0">A3</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Content gap discovery</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Scan competitors' blog feeds — Perplexity surfaces topics they're ranking on that frugaltesting.com and bnxt.ai aren't, with traffic estimates and difficulty scores.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">weekly · scan blogs · find gaps · score difficulty</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.2s">
+          <div class="step-num absolute left-0 top-0">A4</div>
+          <div class="step-line"></div>
+          <div class="font-display text-lg font-medium mb-1">Industry-news bundler</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Daily scrape of QA, SDET, MCP, and AI-agent news — Perplexity bundles the top 5 with a one-line "why this matters for us", source-cited.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">daily 07:30 · top 5 · post to #industry-news</div>
+        </div>
+        <div class="relative pl-12 panel-step" style="transition-delay:0.25s">
+          <div class="step-num absolute left-0 top-0">A5</div>
+          <div class="font-display text-lg font-medium mb-1">Compliance / docs extraction</div>
+          <div class="text-sm text-[color:var(--ink-60)] leading-relaxed mb-2">Drop a long-form PDF (contract, RFP, technical spec) — Perplexity extracts the structured terms, flags risk language, and produces a clean 1-page summary for review.</div>
+          <div class="font-mono text-[10px] text-[color:var(--teal)]">on doc upload · extract terms · flag risk</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Example prompts -->
+    <div class="mb-12">
+      <h3 class="font-display text-2xl font-light mb-5">Example prompts</h3>
+      <div class="grid md:grid-cols-2 gap-2">
+        <div class="prompt-chip">Scrape these 12 competitor pricing pages · extract starting price + model</div>
+        <div class="prompt-chip">Find every QA agency in the UAE / GCC · build a comparison table</div>
+        <div class="prompt-chip">Extract action items from this 40-page RFP PDF</div>
+        <div class="prompt-chip">Audit our top 20 blog posts vs the top-ranking competitor posts</div>
+        <div class="prompt-chip">List companies hiring SDETs in London this month</div>
+        <div class="prompt-chip">What's new in MCP / agentic AI this week · with sources</div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="glass rounded-2xl p-6 border-l-2" style="border-left-color:var(--teal)">
+      <div class="font-mono text-[10px] uppercase tracking-widest text-[color:var(--teal)] mb-3">Notes for your meeting</div>
+      <ul class="space-y-2 text-sm text-[color:var(--ink-80)] leading-relaxed">
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Every extracted field has a source URL — no guessing, no fabrication.</li>
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Respects robots.txt and rate limits — runs slow on hostile sites rather than triggering blocks.</li>
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Handles JS-rendered pages, PDFs, and behind-form content without separate tools.</li>
+        <li class="flex gap-2"><span style="color:var(--teal)">·</span>Scheduled scans run in the cloud — no machine needs to stay on.</li>
+      </ul>
+    </div>
+  </div>
+</aside>
+
+<script>
+  /* ===== Workflow panel open/close ===== */
+  (function () {
+    const overlay = document.getElementById('panel-overlay');
+    const panels = {
+      slack: document.getElementById('panel-slack'),
+      sheets: document.getElementById('panel-sheets'),
+      linkedin: document.getElementById('panel-linkedin'),
+      pm: document.getElementById('panel-pm'),
+      analytics: document.getElementById('panel-analytics'),
+      research: document.getElementById('panel-research'),
+    };
+
+    function openPanel(name) {
+      const panel = panels[name];
+      if (!panel) return;
+      overlay.classList.add('open');
+      panel.classList.add('open');
+      panel.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('panel-locked');
+      // reset scroll
+      panel.scrollTop = 0;
+    }
+
+    function closeAll() {
+      overlay.classList.remove('open');
+      Object.values(panels).forEach(p => {
+        p.classList.remove('open');
+        p.setAttribute('aria-hidden', 'true');
+      });
+      document.body.classList.remove('panel-locked');
+    }
+
+    document.querySelectorAll('[data-panel]').forEach(card => {
+      card.addEventListener('click', () => openPanel(card.dataset.panel));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openPanel(card.dataset.panel);
+        }
+      });
+    });
+
+    document.querySelectorAll('.panel-close-btn').forEach(btn => {
+      btn.addEventListener('click', closeAll);
+    });
+
+    overlay.addEventListener('click', closeAll);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAll();
+    });
+  })();
+</script>
+
+</body>
+</html>
